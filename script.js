@@ -205,6 +205,7 @@ async function atualizarClima() {
         climaAtual.probabilidade = dados.hourly.precipitation_probability?.[indiceAtual] ?? null;
         climaAtual.cloudCover = dados.current.cloud_cover;
         climaAtual.weatherCode = dados.current.weather_code;
+        if (!haTrovoada()) encerrarRelampago();
         climaAtual.sunrise = dados.daily.sunrise[0];
         climaAtual.sunset = dados.daily.sunset[0];
         climaAtual.horarioLocal = dados.current.time;
@@ -1026,37 +1027,26 @@ function atualizarNeblina() {
 /* =====================================================
    RELÂMPAGOS
 ===================================================== */
-function iniciarRelampagos() {
-    setInterval(() => {
-        if (modoLeve || document.hidden) return;
-        if (
-            climaAtual.weatherCode !== 95 &&
-            climaAtual.weatherCode !== 96 &&
-            climaAtual.weatherCode !== 99
-        ) {
-            return;
-        }
-        if (Math.random() > 0.22)
-            return;
-        relampago();
-    }, 15000); // 15 segundos
+const reduzMovimento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function haTrovoada() {
+    return CODIGOS_TROVOADA.includes(climaAtual.weatherCode);
 }
 
-function relampago() {
-    const tela = $("lightning");
-    tela.style.opacity = 0.95;
+function encerrarRelampago() {
+    $("lightning").classList.remove("lightning--ativa");
+}
 
-	setTimeout(() => {
-        tela.style.opacity = 0;
-        if (Math.random() > 0.5) {
-            setTimeout(() => {
-                tela.style.opacity = 0.75;
-                setTimeout(() => {
-                    tela.style.opacity = 0;
-                }, 100);
-            }, 120);
-        }
-    }, 120);
+function iniciarRelampagos() {
+    $("lightning").addEventListener("animationend", encerrarRelampago);
+    reduzMovimento.addEventListener?.("change", encerrarRelampago);
+    setInterval(() => {
+        if (modoLeve || document.hidden || reduzMovimento.matches || !haTrovoada()) return;
+        if (Math.random() > 0.22) return;
+        const tela = $("lightning");
+        tela.dataset.lado = Math.random() < 0.5 ? "esquerdo" : "direito";
+        tela.classList.add("lightning--ativa");
+    }, 15000);
 }
 
 /* =====================================================
@@ -1198,7 +1188,7 @@ $("btnModo").addEventListener("click", () => {
     document.documentElement.classList.toggle("modo-leve", modoLeve);
     atualizarRotuloModo();
     document.querySelectorAll(".meteor").forEach(elemento => elemento.remove());
-    $("lightning").style.opacity = 0;
+    encerrarRelampago();
     gerarEstrelas();
     atualizarEstrelas();
     if (climaAtual.horarioLocal) {
@@ -1224,6 +1214,7 @@ setInterval(atualizarLua, 30000);
 
 document.addEventListener("visibilitychange", () => {
     document.documentElement.classList.toggle("pagina-oculta", document.hidden);
+    if (document.hidden) encerrarRelampago();
     if (!document.hidden) {
         atualizarLua();
         if (Date.now() - ultimaAtualizacao >= INTERVALO_CLIMA) atualizarClima();

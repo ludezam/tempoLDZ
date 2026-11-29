@@ -9,8 +9,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css?v=20261127-entardecer-1">
-    <script defer src="script.js?v=20261127-entardecer-1"></script>
+    <link rel="stylesheet" href="style.css?v=20261129-relampago-3">
+    <script defer src="script.js?v=20261129-relampago-3"></script>
 </head>
 
 <body>
@@ -81,7 +81,27 @@
     <div class="cloud-layer cloud-front" id="cloudFront"></div>
     <div class="fog-layer" id="fog"></div>
     <div class="rain-layer" id="rain"></div>
-    <div class="lightning" id="lightning"></div>
+    <div class="lightning" id="lightning" aria-hidden="true">
+        <svg class="lightning-bolt" viewBox="0 0 240 350" preserveAspectRatio="none" focusable="false">
+            <defs>
+                <linearGradient id="ldz-raio-luz" x1="0" y1="0" x2="0" y2="100%" gradientUnits="objectBoundingBox">
+                    <stop stop-color="#d6e9ff" stop-opacity=".07"/>
+                    <stop offset=".18" stop-color="#edf6ff"/>
+                    <stop offset=".65" stop-color="#f8fbff"/>
+                    <stop offset="1" stop-color="#b7c8ff" stop-opacity=".45"/>
+                </linearGradient>
+                <path id="ldz-raio-tronco" d="M151 -3 143 23 152 38 133 62 137 77 118 105 123 124 103 150 108 164 91 187 96 204 78 225 84 242 65 266 70 279 53 306 56 318 42 344"/>
+                <path id="ldz-raio-ramos" d="M133 62 159 79 163 98 184 112 182 127 204 152M159 79 180 78 194 91M108 164 137 175 143 198 160 207 174 232M143 198 127 216 131 235M118 105 94 112 82 135 58 146 50 164 32 171M91 187 70 188 55 209 36 216 24 236M84 242 104 252 113 272 132 289"/>
+            </defs>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <use href="#ldz-raio-tronco" stroke="#819bff" stroke-width="12" opacity=".16"/>
+                <use href="#ldz-raio-ramos" stroke="#8ca9ff" stroke-width="4" opacity=".24"/>
+                <use href="#ldz-raio-tronco" stroke="#9fbaff" stroke-width="5.5" opacity=".50"/>
+                <use href="#ldz-raio-ramos" stroke="url(#ldz-raio-luz)" stroke-width="1.05"/>
+                <use href="#ldz-raio-tronco" stroke="url(#ldz-raio-luz)" stroke-width="2.45"/>
+            </g>
+        </svg>
+    </div>
 
     <!-- TOPO -->
     <header class="topo">

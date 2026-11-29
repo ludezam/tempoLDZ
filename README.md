@@ -8,6 +8,7 @@ Desenvolvido por **LDZ**, com HTML, CSS e JavaScript puro. Não exige compilaç�
 
 ## Índice
 
+- [Capturas de tela](#capturas-de-tela)
 - [Funcionalidades](#funcionalidades)
 - [Como usar](#como-usar)
 - [Dados e interpretação](#dados-e-interpretação)
@@ -22,6 +23,37 @@ Desenvolvido por **LDZ**, com HTML, CSS e JavaScript puro. Não exige compilaç�
 - [Solução de problemas](#solução-de-problemas)
 - [Limitações e próximos passos](#limitações-e-próximos-passos)
 - [Créditos e licença](#créditos-e-licença)
+
+## Capturas de tela
+
+Capturas do Tempo LDZ com dados meteorológicos de demonstração. Clique em uma imagem para ampliar.
+
+### No computador
+
+<table>
+  <tr>
+    <td align="center" valign="top"><strong>Dia ensolarado</strong><br><a href="docs/capturas/pc-dia.jpg"><img src="docs/capturas/pc-dia.jpg" width="500" alt="Tempo LDZ no pc: dia ensolarado"></a></td>
+    <td align="center" valign="top"><strong>Anoitecer</strong><br><a href="docs/capturas/pc-anoitecer.jpg"><img src="docs/capturas/pc-anoitecer.jpg" width="500" alt="Tempo LDZ no pc: anoitecer"></a></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><strong>Noite estrelada</strong><br><a href="docs/capturas/pc-noite.jpg"><img src="docs/capturas/pc-noite.jpg" width="500" alt="Tempo LDZ no pc: noite estrelada"></a></td>
+    <td align="center" valign="top"><strong>Chuva forte</strong><br><a href="docs/capturas/pc-chuva.jpg"><img src="docs/capturas/pc-chuva.jpg" width="500" alt="Tempo LDZ no pc: chuva forte"></a></td>
+  </tr>
+</table>
+
+### No celular
+
+<table>
+  <tr>
+    <td align="center" valign="top"><strong>Dia ensolarado</strong><br><a href="docs/capturas/celular-dia.jpg"><img src="docs/capturas/celular-dia.jpg" width="240" alt="Tempo LDZ no celular: dia ensolarado"></a></td>
+    <td align="center" valign="top"><strong>Anoitecer</strong><br><a href="docs/capturas/celular-anoitecer.jpg"><img src="docs/capturas/celular-anoitecer.jpg" width="240" alt="Tempo LDZ no celular: anoitecer"></a></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><strong>Noite estrelada</strong><br><a href="docs/capturas/celular-noite.jpg"><img src="docs/capturas/celular-noite.jpg" width="240" alt="Tempo LDZ no celular: noite estrelada"></a></td>
+    <td align="center" valign="top"><strong>Chuva: próximas 12 horas</strong><br><a href="docs/capturas/celular-chuva.jpg"><img src="docs/capturas/celular-chuva.jpg" width="240" alt="Tempo LDZ no celular: chuva: próximas 12 horas"></a></td>
+  </tr>
+</table>
+
 
 ## Funcionalidades
 

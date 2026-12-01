@@ -62,7 +62,8 @@ body{
    width:164px;
    height:164px;
    background:url("sol.webp") center / contain no-repeat;
-   transform:translate3d(calc(var(--sol-x, 50vw) - 37px), calc(var(--sol-y, 70vh) - 37px), 0);
+   transform:translate3d(calc(var(--sol-x, 50vw) - 50%), calc(var(--sol-y, 82vh) - 50%), 0);
+   filter:sepia(var(--sol-calor, 0)) saturate(calc(1 + var(--sol-calor, 0) * .6));
    z-index:-5;
 }
 

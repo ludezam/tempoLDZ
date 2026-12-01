@@ -143,7 +143,7 @@ function iniciarGPS(forcarAtualizacao = false) {
             if (versao !== versaoLocalizacao) return;
             LAT = pos.coords.latitude;
             LON = pos.coords.longitude;
-            atualizarLua();
+            atualizarSolLua();
             // A API de busca não oferece geocodificação reversa neste endpoint.
             $("cidadeAtual").textContent = "Local atual";
             localizacaoGPS = { latitude: LAT, longitude: LON, accuracy: pos.coords.accuracy };
@@ -363,7 +363,7 @@ function selecionarCidade(local) {
     ++versaoLocalizacao;
     LAT = local.latitude;
     LON = local.longitude;
-    atualizarLua();
+    atualizarSolLua();
     campoCidade.value = local.name;
     $("cidadeAtual").textContent = [local.name, local.admin1, local.country]
         .filter(Boolean).join(", ");
@@ -760,26 +760,30 @@ function desenharSombraLua(fracaoIluminada) {
     return `M50 0A50 50 0 0 0 50 100${terminador}Z`;
 }
 
-function atualizarLua(agora = new Date()) {
-    if (document.hidden || !Number.isFinite(LAT) || !Number.isFinite(LON)) return;
+const RAD_PARA_GRAUS = 180 / Math.PI;
+const HORIZONTE_SOL = -0.833;
+
+// Projeção estilizada para ambos os discos: leste à esquerda, oeste à direita.
+function projetarAstro(pos) {
+    return {
+        x: 50 + 36 * Math.sin(pos.azimuth) * Math.cos(pos.altitude),
+        y: 82 - 68 * limitar01(pos.altitude * RAD_PARA_GRAUS / 90)
+    };
+}
+
+function atualizarLua(agora, solAlt) {
     const lua = document.querySelector(".moon");
-    const graus = 180 / Math.PI;
-    // As coordenadas já definem o céu local; um instante UTC real evita
-    // aplicar o fuso da cidade duas vezes ou usar a hora da última previsão.
     const pos = astronomiaLocal.getMoonPosition(agora, LAT, LON);
-    const alt = pos.altitude * graus;
-    const solAlt = astronomiaLocal.getPosition(agora, LAT, LON).altitude * graus;
+    const alt = pos.altitude * RAD_PARA_GRAUS;
     if (alt <= 0 || solAlt >= 0) {
         lua.style.opacity = 0;
         return;
     }
 
     const fase = astronomiaLocal.getMoonIllumination(agora);
-    // Projeção estilizada: leste à esquerda, oeste à direita.
-    const x = 50 + 36 * Math.sin(pos.azimuth) * Math.cos(pos.altitude);
-    const y = 82 - 68 * (Math.min(alt, 90) / 90);
+    const { x, y } = projetarAstro(pos);
     // Converte a orientação em relação ao zênite para rotação CSS.
-    const alvo = (pos.parallacticAngle - fase.angle) * graus - 90;
+    const alvo = (pos.parallacticAngle - fase.angle) * RAD_PARA_GRAUS - 90;
     if (inclinacaoLua === null) inclinacaoLua = alvo;
     else inclinacaoLua += (((alvo - inclinacaoLua + 180) % 360 + 360) % 360) - 180;
 
@@ -792,19 +796,25 @@ function atualizarLua(agora = new Date()) {
         * limitar01(-solAlt / 6) * limitar01(fase.fraction / 0.09);
 }
 
-function atualizarSolLua() {
+function atualizarSolLua(agora = new Date()) {
+    if (document.hidden || !Number.isFinite(LAT) || !Number.isFinite(LON)) return;
     const sun = document.querySelector(".sun");
-    const ciclo = calcularPosicaoDiaNoite();
-    const nuvens = limitar01(climaAtual.cloudCover / 100);
-    if (ciclo.ehDia) {
-        const p = ciclo.progresso;
-        sun.style.setProperty("--sol-x", `${5 + p * 90}vw`);
-        sun.style.setProperty("--sol-y", `${78 - Math.sin(p * Math.PI) * 65}vh`);
-        sun.style.opacity = Math.max(0.25, 1 - nuvens * 0.65);
+    // Um instante real serve para qualquer fuso, inclusive quando a previsão está desatualizada.
+    const pos = astronomiaLocal.getPosition(agora, LAT, LON);
+    const alt = pos.altitude * RAD_PARA_GRAUS;
+    if (alt > HORIZONTE_SOL) {
+        const { x, y } = projetarAstro(pos);
+        const nuvens = limitar01(climaAtual.cloudCover / 100);
+        const calor = 1 - limitar01(alt / 18);
+        sun.style.setProperty("--sol-x", `${x.toFixed(2)}vw`);
+        sun.style.setProperty("--sol-y", `${y.toFixed(2)}vh`);
+        sun.style.setProperty("--sol-calor", calor.toFixed(3));
+        // Inclui refração e o raio aparente no limite do horizonte.
+        sun.style.opacity = (1 - nuvens * 0.65) * limitar01((alt - HORIZONTE_SOL) / 2);
     } else {
         sun.style.opacity = 0;
     }
-    atualizarLua();
+    atualizarLua(agora, alt);
 }
 
 /* =====================================================
@@ -907,9 +917,10 @@ setInterval(() => {
    LOOP VISUAL
 ===================================================== */
 setInterval(() => {
-    if (document.hidden || !climaAtual.sunrise) return;
-    atualizarCeu();
+    if (document.hidden) return;
     atualizarSolLua();
+    if (!climaAtual.sunrise) return;
+    atualizarCeu();
     atualizarEstrelas();
 }, 30000); // 30 seg
 
@@ -1209,14 +1220,12 @@ $('btnRefresh').addEventListener('click', () => { window.location.reload(); });
 setInterval(() => {
     if (!document.hidden) atualizarClima();
 }, INTERVALO_CLIMA);
-// Só reposiciona o disco enquanto a página está visível, sem consultar a rede.
-setInterval(atualizarLua, 30000);
 
 document.addEventListener("visibilitychange", () => {
     document.documentElement.classList.toggle("pagina-oculta", document.hidden);
     if (document.hidden) encerrarRelampago();
     if (!document.hidden) {
-        atualizarLua();
+        atualizarSolLua();
         if (Date.now() - ultimaAtualizacao >= INTERVALO_CLIMA) atualizarClima();
     }
 });

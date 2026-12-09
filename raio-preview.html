@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amostra do raio — Tempo LDZ</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101a2a;color:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 72% 5%,#607085 0,transparent 42%),radial-gradient(ellipse at 12% 24%,#34445a 0,transparent 45%),linear-gradient(160deg,#202d40,#101a2a 64%)}
+body:before,body:after{content:"";position:fixed;inset:-10%;pointer-events:none;background:radial-gradient(ellipse at 22% 20%,#8c9aab55 0,transparent 25%),radial-gradient(ellipse at 77% 16%,#aab4c055 0,transparent 24%),radial-gradient(ellipse at 52% 32%,#67788e88 0,transparent 34%);filter:blur(28px);opacity:.5}
+main{position:relative;z-index:1;width:min(92vw,560px);margin:clamp(20px,8vh,82px) auto 0;text-align:center}h1{font-size:clamp(1.55rem,5vw,2.35rem);margin:.2em 0 .15em;letter-spacing:-.04em}p{color:#d5deea;margin:.4em auto;max-width:42ch}.weather{display:inline-flex;align-items:center;gap:.5em;padding:.55em .9em;border:1px solid #ffffff35;border-radius:999px;background:#d7e1ef17;color:#fff;font-size:.95rem}.card{margin:2rem auto;padding:1.4rem 1.2rem;border:1px solid #ffffff32;border-radius:24px;background:#e6eef61c;backdrop-filter:blur(10px);box-shadow:0 16px 50px #0003}.temp{font-size:4.2rem;line-height:1;font-weight:300}.summary{font-size:1.2rem;font-weight:600;margin-top:.4rem}.note{font-size:.9rem;opacity:.85;margin-top:1rem}.controls{position:fixed;z-index:3;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,390px);display:grid;gap:.6rem}button{border:1px solid #fff7;background:#ffffff20;color:white;border-radius:999px;padding:1rem 1.2rem;font:600 1rem system-ui;box-shadow:0 8px 26px #0004;cursor:pointer}button:active{transform:scale(.98)}.hint{text-align:center;font-size:.8rem;color:#e4ebf3cc;text-shadow:0 1px 5px #000}
+#lightning{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0}#flash{position:absolute;inset:0;background:radial-gradient(ellipse 86vw 78vh at var(--bolt-x,50%) 20%,#fffef0d1,transparent 76%),#dfe8f099;mix-blend-mode:screen;opacity:0}svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.active{animation:flash 1250ms ease-out}.active #flash{animation:flash 1250ms ease-out}.active .stroke{stroke-dasharray:1;animation:draw 1250ms ease-out}.active .core{stroke-dasharray:1;animation:draw 1250ms ease-out}@keyframes draw{0%{stroke-dashoffset:1}18%,100%{stroke-dashoffset:0}}@keyframes flash{0%{opacity:0}5%{opacity:.45}11%{opacity:.96}16%{opacity:.35}23%{opacity:.9}30%{opacity:.65}48%{opacity:.12}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.active,.active #flash,.active .stroke,.active .core{animation-duration:800ms}}
+</style>
+</head>
+<body>
+<main>
+  <div class="weather">⛈️ <span>Chuva forte · sem trovoada prevista</span></div>
+  <h1>Tempo LDZ</h1>
+  <p>Amostra do novo efeito de raio</p>
+  <section class="card" aria-label="Resumo de exemplo">
+    <div class="temp">22°</div>
+    <div class="summary">Chuva nas próximas horas</div>
+    <p class="note">O traço nasce acima da tela, desce com ramificações irregulares e ilumina o fundo por um instante.</p>
+  </section>
+</main>
+<div id="lightning" aria-hidden="true"><div id="flash"></div><svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs><filter id="glow" x="-100%" y="-20%" width="300%" height="150%"><feGaussianBlur stdDeviation="4"/></filter><path id="trunk" pathLength="1"/><path id="branches" pathLength="1"/></defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><use href="#trunk" class="stroke" stroke="#ffe983" stroke-width="22" opacity=".7" filter="url(#glow)"/><use href="#branches" class="stroke" stroke="#fff0a8" stroke-width="5.2" opacity=".75"/><use href="#trunk" class="stroke" stroke="#fff0a8" stroke-width="9" opacity=".9"/><use href="#branches" class="core" stroke="#fffef9" stroke-width="2.8"/><use href="#trunk" class="core" stroke="#fffef9" stroke-width="5.2"/></g>
+</svg></div>
+<div class="controls"><button id="show" type="button">Mostrar raio</button><div class="hint">Amostra manual acelerada. No site, a chuva forte sem trovoada prevista usa uma frequência bem menor.</div></div>
+<script>
+const lightning=document.getElementById('lightning'),trunk=document.getElementById('trunk'),branches=document.getElementById('branches'),svg=document.querySelector('svg');
+function path(points){return points.map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')}
+function strike(){const w=innerWidth,h=innerHeight,clamp=x=>Math.max(12,Math.min(w-12,x)),n=22+Math.floor(Math.random()*12),end=h*(.86+Math.random()*.13),pts=[];let x=w*(.2+Math.random()*.6),y=-12;pts.push([x,y]);for(let i=1;i<=n;i++){x=clamp(x+(Math.random()-.5)*Math.min(54,w*.12));y=end*i/n+(Math.random()-.5)*(end/n)*.18;pts.push([x,y])}const paths=[],count=2+Math.floor(Math.random()*4);for(let i=0;i<count;i++){let k=3+Math.floor(Math.random()*(pts.length-6)),[bx,by]=pts[k],dir=Math.random()<.5?-1:1,steps=2+Math.floor(Math.random()*5),branch=[[bx,by]];for(let j=0;j<steps;j++){bx=clamp(bx+dir*(10+Math.random()*Math.min(66,w*.14)));by=Math.min(h,by+h*(.008+Math.random()*.032));branch.push([bx,by])}paths.push(path(branch));if(branch.length>3&&Math.random()<.3){const [tx,ty]=branch[Math.floor(branch.length/2)],d=Math.random()<.5?-dir:dir;paths.push(path([[tx,ty],[clamp(tx+d*(12+Math.random()*24)),ty+h*.015],[clamp(tx+d*(26+Math.random()*34)),ty+h*.035]]))}}svg.setAttribute('viewBox',`0 0 ${w} ${h}`);trunk.setAttribute('d',path(pts));branches.setAttribute('d',paths.join(' '));lightning.style.setProperty('--bolt-x',`${pts[0][0]/w*100}%`);lightning.classList.remove('active');void lightning.offsetWidth;lightning.classList.add('active')}
+document.getElementById('show').addEventListener('click',strike);lightning.addEventListener('animationend',e=>{if(e.animationName==='flash')lightning.classList.remove('active')});setTimeout(strike,650);
+</script>
+</body>
+</html>

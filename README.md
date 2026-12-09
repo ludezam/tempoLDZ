@@ -491,9 +491,11 @@ Na tela inicial, o radar carrega automaticamente. As setas do controle percorrem
 
 Em **Mais informações**, os três cartões mostram o nascer do sol, o pôr do sol e a **Hora dos dados**. Este último utiliza `current.time`, no horário da cidade; não é o momento de download da resposta. O título do horário informa também a data. O sol do nascer é amarelo vivo e o do pôr é laranja; as linhas de horizonte e as setas acompanham a cor do texto do tema.
 
-O efeito de raio utiliza SVG gerado em cada aparição. O tronco começa acima do topo da tela e avança por pontos com coordenada vertical crescente. Posição, desvio lateral, comprimento, ramificações e duração variam entre as aparições. Os traços são amarelos com núcleo claro e halo dourado; a animação revela o caminho de cima para baixo e o apaga progressivamente, sem um clarão branco ocupando a tela inteira.
+O efeito de raio utiliza SVG gerado em cada aparição. O tronco começa acima do topo da tela e avança por pontos com coordenada vertical crescente. Posição, desvio lateral, comprimento, ramificações e duração variam entre as aparições. O núcleo é branco com tom amarelado e halo dourado, acompanhado por um clarão breve que ilumina a tela, inspirado na referência do iPhone.
 
-A verificação continua a cada 15 segundos, com chance de 22% por verificação, somente quando o código atual é 95, 96 ou 99. O raio não bloqueia cliques. O efeito é cancelado ao sair de trovoada, ocultar a página, redimensionar a tela ou ativar o modo leve. Também respeita `prefers-reduced-motion: reduce`.
+A verificação continua a cada 15 segundos. Com trovoada atual (códigos 95, 96 ou 99), há 22% de chance por verificação. Também pode ocorrer durante chuva forte (códigos 65, 67 ou 82, ou precipitação atual de pelo menos 2,5 mm), desde que não haja trovoada prevista nas próximas seis horas; nessa situação, há 3% de chance por verificação, em média cerca de uma aparição a cada oito minutos. O raio não bloqueia cliques. O efeito é cancelado quando as condições deixam de ser atendidas, ao ocultar a página, redimensionar a tela ou ativar o modo leve. Também respeita `prefers-reduced-motion: reduce`.
+
+A página [`raio-preview.html`](raio-preview.html) é uma amostra interativa isolada do efeito, com acionamento manual e demonstração automática. Ela não consulta o clima e usa disparos acelerados para facilitar a avaliação visual.
 
 Os testes específicos verificam horário e alinhamento dos cartões, trajetos diferentes entre aparições, formação descendente, ramificações e ausência de raios no modo leve, sem trovoada e com movimento reduzido:
 

@@ -252,8 +252,11 @@ body{
 .lightning::before {
    content: "";
    z-index: 11;
-   background: radial-gradient(ellipse min(60vw, 650px) 40vh at var(--raio-x) 0,
-      rgba(255, 205, 65, .18), transparent 75%);
+   background:
+      radial-gradient(ellipse min(82vw, 900px) 76vh at var(--raio-x) 20%,
+         rgba(255, 255, 245, .82), transparent 76%),
+      rgba(222, 230, 239, .6);
+   mix-blend-mode: screen;
 }
 
 .lightning-bolt {
@@ -268,19 +271,24 @@ body{
    animation: relampago-local var(--raio-duracao) ease-out;
 }
 .lightning--ativa .raio-traco,
-.lightning--ativa .raio-halo {
+.lightning--ativa .raio-halo,
+.lightning--ativa .raio-nucleo {
    stroke-dasharray: 1;
    animation: raio-descendo var(--raio-duracao) ease-out;
 }
 
 @keyframes raio-descendo {
    0% { stroke-dashoffset: 1; }
-   16%, 100% { stroke-dashoffset: 0; }
+   18%, 100% { stroke-dashoffset: 0; }
 }
 @keyframes relampago-local {
    0% { opacity: 0; }
-   8%, 24% { opacity: 1; }
-   55% { opacity: .45; }
+   5% { opacity: .45; }
+   11% { opacity: .96; }
+   16% { opacity: .35; }
+   23% { opacity: .9; }
+   30% { opacity: .65; }
+   48% { opacity: .12; }
    100% { opacity: 0; }
 }
 

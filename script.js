@@ -30,6 +30,7 @@ const INTERVALO_CLIMA = 300000;
 const CODIGOS_GAROA = [51, 53, 55, 56, 57];
 const CODIGOS_CHUVA_SEM_TROVAO = [61, 63, 65, 66, 67, 80, 81, 82];
 const CODIGOS_TROVOADA = [95, 96, 99];
+const CODIGOS_CHUVA_FORTE = [65, 67, 82];
 const CODIGOS_CHUVA = [...CODIGOS_GAROA, ...CODIGOS_CHUVA_SEM_TROVAO, ...CODIGOS_TROVOADA];
 
 // Datas da API são horários civis da cidade, sem offset. UTC aqui serve apenas
@@ -59,7 +60,8 @@ let climaAtual = {
     sunset: null,
     horarioLocal: null,
     deslocamentoUTC: 0,
-    proximaChuva: false
+    proximaChuva: false,
+    trovoadaPrevista: false
 };
 
 /* =====================================================
@@ -196,6 +198,12 @@ async function atualizarClima() {
         }
         // A probabilidade horária do Open-Meteo cobre a hora anterior ao horário indicado.
         const indiceAtual = dados.hourly.time.findIndex(hora => hora > dados.current.time);
+        const codigosProximasHoras = dados.hourly.weather_code?.slice(
+            Math.max(0, indiceAtual), Math.max(0, indiceAtual) + 6
+        ) ?? [];
+        climaAtual.trovoadaPrevista = codigosProximasHoras.some(codigo =>
+            CODIGOS_TROVOADA.includes(codigo)
+        );
         climaAtual.temperatura = dados.current.temperature_2m;
         climaAtual.sensacao = dados.current.apparent_temperature;
         climaAtual.umidade = dados.current.relative_humidity_2m;
@@ -205,7 +213,7 @@ async function atualizarClima() {
         climaAtual.probabilidade = dados.hourly.precipitation_probability?.[indiceAtual] ?? null;
         climaAtual.cloudCover = dados.current.cloud_cover;
         climaAtual.weatherCode = dados.current.weather_code;
-        if (!haTrovoada()) encerrarRelampago();
+        if (!podeTerRelampago()) encerrarRelampago();
         climaAtual.sunrise = dados.daily.sunrise[0];
         climaAtual.sunset = dados.daily.sunset[0];
         climaAtual.horarioLocal = dados.current.time;
@@ -1047,6 +1055,14 @@ function haTrovoada() {
     return CODIGOS_TROVOADA.includes(climaAtual.weatherCode);
 }
 
+function haChuvaForte() {
+    return CODIGOS_CHUVA_FORTE.includes(climaAtual.weatherCode) || climaAtual.chuva >= 2.5;
+}
+
+function podeTerRelampago() {
+    return haTrovoada() || (haChuvaForte() && !climaAtual.trovoadaPrevista);
+}
+
 function encerrarRelampago() {
     $("lightning").classList.remove("lightning--ativa");
 }
@@ -1056,15 +1072,15 @@ function criarTrajetoRaio() {
     const altura = window.innerHeight;
     const limitarX = x => Math.max(12, Math.min(largura - 12, x));
     const pontos = [];
-    const segmentos = 15 + Math.floor(Math.random() * 9);
-    const fimY = altura * (0.72 + Math.random() * 0.26);
-    let x = largura * (0.12 + Math.random() * 0.76);
+    const segmentos = 22 + Math.floor(Math.random() * 12);
+    const fimY = altura * (0.86 + Math.random() * 0.13);
+    let x = largura * (0.2 + Math.random() * 0.6);
     let y = -12;
     pontos.push([x, y]);
     for (let i = 1; i <= segmentos; i++) {
         // Cada novo ponto fica abaixo do anterior, com desvio lateral irregular.
-        x = limitarX(x + (Math.random() - 0.5) * Math.min(170, largura * 0.30));
-        y = fimY * (i / segmentos) + (Math.random() - 0.5) * (fimY / segmentos) * 0.35;
+        x = limitarX(x + (Math.random() - 0.5) * Math.min(54, largura * 0.12));
+        y = fimY * (i / segmentos) + (Math.random() - 0.5) * (fimY / segmentos) * 0.18;
         pontos.push([x, y]);
     }
     const caminho = lista => lista.map(([px, py], i) =>
@@ -1076,19 +1092,28 @@ function criarTrajetoRaio() {
         let [bx, by] = pontos[inicio];
         const ramo = [[bx, by]];
         const direcao = Math.random() < 0.5 ? -1 : 1;
-        const passos = 3 + Math.floor(Math.random() * 4);
+        const passos = 2 + Math.floor(Math.random() * 5);
         for (let j = 0; j < passos; j++) {
-            bx = limitarX(bx + direcao * (8 + Math.random() * Math.min(42, largura * 0.09)));
-            by = Math.min(altura, by + altura * (0.015 + Math.random() * 0.045));
+            bx = limitarX(bx + direcao * (10 + Math.random() * Math.min(66, largura * 0.14)));
+            by = Math.min(altura, by + altura * (0.008 + Math.random() * 0.032));
             ramo.push([bx, by]);
         }
         ramos.push(caminho(ramo));
+        if (ramo.length > 3 && Math.random() < 0.3) {
+            const [tx, ty] = ramo[Math.floor(ramo.length / 2)];
+            const twigDirection = Math.random() < 0.5 ? -direcao : direcao;
+            ramos.push(caminho([
+                [tx, ty],
+                [limitarX(tx + twigDirection * (12 + Math.random() * 24)), ty + altura * 0.015],
+                [limitarX(tx + twigDirection * (26 + Math.random() * 34)), ty + altura * 0.035]
+            ]));
+        }
     }
     $("lightning").querySelector("svg").setAttribute("viewBox", `0 0 ${largura} ${altura}`);
     $("ldz-raio-tronco").setAttribute("d", caminho(pontos));
     $("ldz-raio-ramos").setAttribute("d", ramos.join(" "));
     $("lightning").style.setProperty("--raio-x", `${(pontos[0][0] / largura * 100).toFixed(1)}%`);
-    $("lightning").style.setProperty("--raio-duracao", `${600 + Math.round(Math.random() * 220)}ms`);
+    $("lightning").style.setProperty("--raio-duracao", `${1050 + Math.round(Math.random() * 300)}ms`);
 }
 
 function iniciarRelampagos() {
@@ -1099,8 +1124,9 @@ function iniciarRelampagos() {
     reduzMovimento.addEventListener?.("change", encerrarRelampago);
     window.addEventListener("resize", encerrarRelampago);
     setInterval(() => {
-        if (modoLeve || document.hidden || reduzMovimento.matches || !haTrovoada()) return;
-        if (Math.random() > 0.22) return;
+        if (modoLeve || document.hidden || reduzMovimento.matches || !podeTerRelampago()) return;
+        const chance = haTrovoada() ? 0.22 : 0.03;
+        if (Math.random() > chance) return;
         criarTrajetoRaio();
         tela.classList.add("lightning--ativa");
     }, 15000);

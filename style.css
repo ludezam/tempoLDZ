@@ -236,61 +236,52 @@ body{
    RAIOS
 ===================================================== */
 .lightning {
-   --raio-x: 80%;
-   --raio-direcao: 1;
+   --raio-x: 50%;
+   --raio-duracao: 700ms;
    pointer-events: none;
 }
-
-.lightning[data-lado="esquerdo"] { --raio-direcao: -1; }
 
 .lightning::before,
 .lightning-bolt {
    position: fixed;
+   inset: 0;
    opacity: 0;
    pointer-events: none;
 }
 
 .lightning::before {
    content: "";
-   inset: 0;
-   z-index: -2;
-   background:
-      radial-gradient(ellipse min(40vw, 490px) min(36vh, 350px) at var(--raio-x) 7%,
-         rgba(125, 144, 234, .23), rgba(112, 132, 203, .12) 36%, transparent 78%),
-      linear-gradient(180deg, rgba(5, 10, 24, .29), rgba(5, 10, 24, .13) 74%, transparent);
+   z-index: 11;
+   background: radial-gradient(ellipse min(60vw, 650px) 40vh at var(--raio-x) 0,
+      rgba(255, 205, 65, .18), transparent 75%);
 }
 
 .lightning-bolt {
-   top: 0;
-   left: var(--raio-x);
-   width: clamp(105px, 25vw, 184px);
-   height: 50vh;
-   height: 50dvh;
-   z-index: 11;
-   transform: translateX(-50%) scaleX(var(--raio-direcao));
+   width: 100%;
+   height: 100vh;
+   height: 100dvh;
+   z-index: 12;
 }
 
 .lightning--ativa::before,
 .lightning--ativa .lightning-bolt {
-   animation: relampago-local 560ms ease-out;
+   animation: relampago-local var(--raio-duracao) ease-out;
+}
+.lightning--ativa .raio-traco,
+.lightning--ativa .raio-halo {
+   stroke-dasharray: 1;
+   animation: raio-descendo var(--raio-duracao) ease-out;
 }
 
+@keyframes raio-descendo {
+   0% { stroke-dashoffset: 1; }
+   16%, 100% { stroke-dashoffset: 0; }
+}
 @keyframes relampago-local {
    0% { opacity: 0; }
-   9% { opacity: .94; }
-   24% { opacity: .65; }
+   8%, 24% { opacity: 1; }
+   55% { opacity: .45; }
    100% { opacity: 0; }
-}
-
-@media (min-width: 1160px) {
-   .lightning { --raio-x: calc(50% + 550px); }
-   .lightning[data-lado="esquerdo"] { --raio-x: calc(50% - 550px); }
-   .lightning-bolt { z-index: -2; width: clamp(155px, 16vw, 230px); }
-}
-
-@media (max-width: 600px) {
-   .lightning { --raio-x: 86%; }
-   .lightning-bolt { width: min(33vw, 138px); }
 }
 
 .pagina-oculta .lightning { display: none; }
@@ -823,8 +814,8 @@ input:focus-visible, button:focus-visible, .btn-ipmet:focus-visible {
 /* Em Mais informações, os dois cartões dividem o espaço e param de crescer juntos. */
 .astro > h2 { text-align:center; }
 .astro .dados-astro {
-   grid-template-columns:repeat(2, minmax(0, 1fr));
-   width:min(100%, 25rem);
+   grid-template-columns:repeat(3, minmax(0, 1fr));
+   width:min(100%, 38rem);
    margin-inline:auto;
    gap:clamp(8px, 3vw, 14px);
 }
@@ -869,3 +860,12 @@ input:focus-visible, button:focus-visible, .btn-ipmet:focus-visible {
 }
 .ldz-crepusculo :is(.topo h1, .astro > h2),
 .modo-leve .ldz-entardecer :is(.topo h1, .astro > h2) { margin-inline:auto; }
+
+/* Rótulos ocupam a mesma altura, alinhando os três horários. */
+.dados-astro .item span {
+   min-height: 2.4em;
+   line-height: 1.2;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+}

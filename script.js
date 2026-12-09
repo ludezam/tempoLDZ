@@ -245,6 +245,9 @@ function atualizarInterface() {
 
     $("sunrise").textContent = climaAtual.sunrise.slice(11,16);
     $("sunset").textContent = climaAtual.sunset.slice(11,16);
+    $("horaLocal").textContent = climaAtual.horarioLocal.slice(11,16);
+    $("horaLocal").dateTime = climaAtual.horarioLocal;
+    $("horaLocal").title = `Dados de ${climaAtual.horarioLocal.slice(8,10)}/${climaAtual.horarioLocal.slice(5,7)}/${climaAtual.horarioLocal.slice(0,4)} · horário da cidade`;
 
     // Atualizar seta de vento
     atualizarSetaVento();
@@ -1048,14 +1051,57 @@ function encerrarRelampago() {
     $("lightning").classList.remove("lightning--ativa");
 }
 
+function criarTrajetoRaio() {
+    const largura = document.documentElement.clientWidth;
+    const altura = window.innerHeight;
+    const limitarX = x => Math.max(12, Math.min(largura - 12, x));
+    const pontos = [];
+    const segmentos = 15 + Math.floor(Math.random() * 9);
+    const fimY = altura * (0.72 + Math.random() * 0.26);
+    let x = largura * (0.12 + Math.random() * 0.76);
+    let y = -12;
+    pontos.push([x, y]);
+    for (let i = 1; i <= segmentos; i++) {
+        // Cada novo ponto fica abaixo do anterior, com desvio lateral irregular.
+        x = limitarX(x + (Math.random() - 0.5) * Math.min(170, largura * 0.30));
+        y = fimY * (i / segmentos) + (Math.random() - 0.5) * (fimY / segmentos) * 0.35;
+        pontos.push([x, y]);
+    }
+    const caminho = lista => lista.map(([px, py], i) =>
+        `${i === 0 ? "M" : "L"}${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
+    const ramos = [];
+    const quantidade = 2 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < quantidade; i++) {
+        const inicio = 3 + Math.floor(Math.random() * (pontos.length - 6));
+        let [bx, by] = pontos[inicio];
+        const ramo = [[bx, by]];
+        const direcao = Math.random() < 0.5 ? -1 : 1;
+        const passos = 3 + Math.floor(Math.random() * 4);
+        for (let j = 0; j < passos; j++) {
+            bx = limitarX(bx + direcao * (8 + Math.random() * Math.min(42, largura * 0.09)));
+            by = Math.min(altura, by + altura * (0.015 + Math.random() * 0.045));
+            ramo.push([bx, by]);
+        }
+        ramos.push(caminho(ramo));
+    }
+    $("lightning").querySelector("svg").setAttribute("viewBox", `0 0 ${largura} ${altura}`);
+    $("ldz-raio-tronco").setAttribute("d", caminho(pontos));
+    $("ldz-raio-ramos").setAttribute("d", ramos.join(" "));
+    $("lightning").style.setProperty("--raio-x", `${(pontos[0][0] / largura * 100).toFixed(1)}%`);
+    $("lightning").style.setProperty("--raio-duracao", `${600 + Math.round(Math.random() * 220)}ms`);
+}
+
 function iniciarRelampagos() {
-    $("lightning").addEventListener("animationend", encerrarRelampago);
+    const tela = $("lightning");
+    tela.addEventListener("animationend", evento => {
+        if (evento.animationName === "relampago-local") encerrarRelampago();
+    });
     reduzMovimento.addEventListener?.("change", encerrarRelampago);
+    window.addEventListener("resize", encerrarRelampago);
     setInterval(() => {
         if (modoLeve || document.hidden || reduzMovimento.matches || !haTrovoada()) return;
         if (Math.random() > 0.22) return;
-        const tela = $("lightning");
-        tela.dataset.lado = Math.random() < 0.5 ? "esquerdo" : "direito";
+        criarTrajetoRaio();
         tela.classList.add("lightning--ativa");
     }, 15000);
 }

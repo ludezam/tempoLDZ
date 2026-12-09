@@ -159,7 +159,7 @@ A API usa `timezone=auto`, devolvendo horários civis da localização consultad
 
 Essa base é uma ferramenta interna de comparação; **não significa que os horários exibidos sejam UTC**. Na interface, os horários pertencem à cidade consultada.
 
-“Hora da atualização” é o horário de `current.time`, isto é, a referência temporal dos dados fornecidos pelo serviço. Não é o instante em que o navegador terminou de baixar a resposta. O cenário se baseia nessa referência e avança quando os dados são atualizados.
+“Hora dos dados” é o horário de `current.time`, isto é, a referência temporal dos dados fornecidos pelo serviço. Não é o instante em que o navegador terminou de baixar a resposta. O cenário se baseia nessa referência e avança quando os dados são atualizados.
 
 ### Atualização e concorrência
 
@@ -449,7 +449,7 @@ Ao alterar os recursos, atualize esse identificador para evitar que navegadores 
 | Radar vazio | Verifique bloqueadores, conexão e disponibilidade do RainViewer. O iframe tem execução independente do resumo. |
 | Radar e previsão discordam | Serviços distintos podem usar fontes, resoluções, instantes e métodos diferentes. Compare referências temporais. |
 | Visual antigo após commit | Aguarde o deployment e recarregue. Verifique o identificador `v` no HTML e tente recarga completa. |
-| Mesmo local com tempos diferentes | Atualizações em instantes distintos podem receber saídas diferentes do modelo. “Hora da atualização” representa os dados, não o download. |
+| Mesmo local com tempos diferentes | Atualizações em instantes distintos podem receber saídas diferentes do modelo. “Hora dos dados” representa os dados, não o download. |
 
 Para relatar um erro, informe navegador, sistema, cidade/estado/país, se foi GPS ou busca, horário exibido e um print. Coordenadas e precisão ajudam a investigar divergências de localização.
 
@@ -485,3 +485,20 @@ O Tempo LDZ oferece um aplicativo em tela cheia para Android TV e projetores com
 - **Código-fonte Android:** [`Tempo-LDZ-Android-TV-source-1.6.8.zip`](https://github.com/ludezam/tempoLDZ/blob/main/android-tv/Tempo-LDZ-Android-TV-source-1.6.8.zip)
 
 Na tela inicial, o radar carrega automaticamente. As setas do controle percorrem configurações, mapa em tela cheia e atualização na ordem vertical da interface. O mapa em tela cheia mantém os controles acessíveis sem recarregar o radar. O botão Voltar fecha configurações e mapa; na tela principal, retorna à home da Android TV.
+
+
+## Cartões de horários e raios
+
+Em **Mais informações**, os três cartões mostram o nascer do sol, o pôr do sol e a **Hora dos dados**. Este último utiliza `current.time`, no horário da cidade; não é o momento de download da resposta. O título do horário informa também a data. O sol do nascer é amarelo vivo e o do pôr é laranja; as linhas de horizonte e as setas acompanham a cor do texto do tema.
+
+O efeito de raio utiliza SVG gerado em cada aparição. O tronco começa acima do topo da tela e avança por pontos com coordenada vertical crescente. Posição, desvio lateral, comprimento, ramificações e duração variam entre as aparições. Os traços são amarelos com núcleo claro e halo dourado; a animação revela o caminho de cima para baixo e o apaga progressivamente, sem um clarão branco ocupando a tela inteira.
+
+A verificação continua a cada 15 segundos, com chance de 22% por verificação, somente quando o código atual é 95, 96 ou 99. O raio não bloqueia cliques. O efeito é cancelado ao sair de trovoada, ocultar a página, redimensionar a tela ou ativar o modo leve. Também respeita `prefers-reduced-motion: reduce`.
+
+Os testes específicos verificam horário e alinhamento dos cartões, trajetos diferentes entre aparições, formação descendente, ramificações e ausência de raios no modo leve, sem trovoada e com movimento reduzido:
+
+```sh
+node tests/lightning.cjs
+```
+
+Assim como o teste geral, requer Playwright e Chromium; `CHROMIUM_PATH` pode apontar para um navegador instalado. Os dados de trovoada e o sorteio são simulados apenas nos testes; não há tempestade forçada no site publicado.

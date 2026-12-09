@@ -130,7 +130,9 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
                 await cartoes.nth(1).screenshot({ path: process.env.TEMPO_ICON_PREVIEW });
             }
             assert.match(await page.locator('#statusChuva').textContent(), /Chovendo agora/);
-            assert.equal(await page.locator('#horaLocal').count(), 0);
+            assert.equal(await page.locator('#horaLocal').textContent(), '21:45');
+            assert.equal(await page.locator('#horaLocal').getAttribute('datetime'), '2026-11-11T21:45');
+            assert.equal(await page.locator('.dados-astro > .item').count(), 3);
             assert.equal(await page.locator('#cidadeAtual').textContent(), 'Local atual');
             assert.equal(await page.locator('#cidadeAtual').getAttribute('title'), null);
             assert.equal(await page.locator('#coordenadasLocalizacao').textContent(), '');

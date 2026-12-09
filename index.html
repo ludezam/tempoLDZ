@@ -9,8 +9,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css?v=20261201-sol-local">
-    <script defer src="script.js?v=20261201-sol-local"></script>
+    <link rel="stylesheet" href="style.css?v=20261209-hora-raios">
+    <script defer src="script.js?v=20261209-hora-raios"></script>
 </head>
 
 <body>
@@ -62,11 +62,12 @@
         <symbol id="ldz-modo" viewBox="0 0 64 64"><path d="M9 22h46M46 13l9 9-9 9M55 42H9m9-9-9 9 9 9" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
         <symbol id="ldz-satelite" viewBox="0 0 64 64"><path d="m23 23 18 18m-12-24 18 18m-27-14 15-15 9 9-15 15m4 4 15-15 9 9-15 15M9 35a20 20 0 0 0 20 20M9 44a11 11 0 0 0 11 11" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
         <symbol id="ldz-radar" viewBox="0 0 64 64"><path d="M13 21a21 21 0 0 0 30 30m-30-30 30 30M32 39l12-15m-7-11a18 18 0 0 1 13 13m-9-22a29 29 0 0 1 18 18M30 55l-4 5h18" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-        <symbol id="ldz-nascer" viewBox="0 0 64 64"><path d="M9 45h46m-39-6a16 16 0 0 1 32 0M9 53h46M32 8v10m-6-4 6-6 6 6" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-        <symbol id="ldz-por" viewBox="0 0 64 64"><path d="M9 45h46m-39-6a16 16 0 0 1 32 0M9 53h46M32 8v10m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+        <symbol id="ldz-nascer" viewBox="0 0 64 64"><path d="M16 39a16 16 0 0 1 32 0Z" fill="#ffd42a"/><path d="M10 25l5 3m39-3-5 3M20 17l3 5m21-5-3 5" fill="none" stroke="#ffd42a" stroke-width="3" stroke-linecap="round"/><path d="M9 45h46M9 53h46M32 8v10m-6-4 6-6 6 6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+        <symbol id="ldz-por" viewBox="0 0 64 64"><path d="M16 39a16 16 0 0 1 32 0Z" fill="#ff8b24"/><path d="M10 25l5 3m39-3-5 3M20 17l3 5m21-5-3 5" fill="none" stroke="#ff8b24" stroke-width="3" stroke-linecap="round"/><path d="M9 45h46M9 53h46M32 8v10m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
         <symbol id="ldz-aviso" viewBox="0 0 64 64"><path d="M32 25v11m0 8v1M28 12 8 47a5 5 0 0 0 4 8h40a5 5 0 0 0 4-8L36 12a5 5 0 0 0-8 0Z" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
         <symbol id="ldz-estavel" viewBox="0 0 64 64"><path d="m21 33 7 7 15-16M55 32a23 23 0 1 1-46 0 23 23 0 0 1 46 0Z" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
         <symbol id="ldz-chuva-contorno" viewBox="0 0 64 64"><path d="M17 38a9 9 0 0 1-1-18 14 14 0 0 1 27-1 10 10 0 1 1 1 19Z" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round"/><path d="m22 47-4 8m17-8-4 8m17-8-4 8" fill="none" stroke="var(--ldz-ciano, #a7ebff)" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+        <symbol id="ldz-relogio" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M32 17v16l11 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
     </svg>
     <!-- FUNDO DINÂMICO -->
     <div id="sky"></div>
@@ -82,23 +83,21 @@
     <div class="fog-layer" id="fog"></div>
     <div class="rain-layer" id="rain"></div>
     <div class="lightning" id="lightning" aria-hidden="true">
-        <svg class="lightning-bolt" viewBox="0 0 240 350" preserveAspectRatio="none" focusable="false">
+        <svg class="lightning-bolt" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false">
             <defs>
-                <linearGradient id="ldz-raio-luz" x1="0" y1="0" x2="0" y2="100%" gradientUnits="objectBoundingBox">
-                    <stop stop-color="#d6e9ff" stop-opacity=".07"/>
-                    <stop offset=".18" stop-color="#edf6ff"/>
-                    <stop offset=".65" stop-color="#f8fbff"/>
-                    <stop offset="1" stop-color="#b7c8ff" stop-opacity=".45"/>
+                <linearGradient id="ldz-raio-luz" x1="0" y1="0" x2="0" y2="100%">
+                    <stop stop-color="#fff6b0"/>
+                    <stop offset=".55" stop-color="#ffe55b"/>
+                    <stop offset="1" stop-color="#ffc52b"/>
                 </linearGradient>
-                <path id="ldz-raio-tronco" d="M151 -3 143 23 152 38 133 62 137 77 118 105 123 124 103 150 108 164 91 187 96 204 78 225 84 242 65 266 70 279 53 306 56 318 42 344"/>
-                <path id="ldz-raio-ramos" d="M133 62 159 79 163 98 184 112 182 127 204 152M159 79 180 78 194 91M108 164 137 175 143 198 160 207 174 232M143 198 127 216 131 235M118 105 94 112 82 135 58 146 50 164 32 171M91 187 70 188 55 209 36 216 24 236M84 242 104 252 113 272 132 289"/>
+                <path id="ldz-raio-tronco" d="" pathLength="1"/>
+                <path id="ldz-raio-ramos" d="" pathLength="1"/>
             </defs>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <use href="#ldz-raio-tronco" stroke="#819bff" stroke-width="12" opacity=".16"/>
-                <use href="#ldz-raio-ramos" stroke="#8ca9ff" stroke-width="4" opacity=".24"/>
-                <use href="#ldz-raio-tronco" stroke="#9fbaff" stroke-width="5.5" opacity=".50"/>
-                <use href="#ldz-raio-ramos" stroke="url(#ldz-raio-luz)" stroke-width="1.05"/>
-                <use href="#ldz-raio-tronco" stroke="url(#ldz-raio-luz)" stroke-width="2.45"/>
+                <use href="#ldz-raio-tronco" class="raio-halo" stroke="#ffbd26" stroke-width="18" opacity=".14"/>
+                <use href="#ldz-raio-tronco" class="raio-traco" stroke="#ffd63c" stroke-width="8" opacity=".5"/>
+                <use href="#ldz-raio-ramos" class="raio-traco" stroke="#ffd94a" stroke-width="2.2" opacity=".85"/>
+                <use href="#ldz-raio-tronco" class="raio-traco" stroke="url(#ldz-raio-luz)" stroke-width="3.4"/>
             </g>
         </svg>
     </div>
@@ -213,6 +212,9 @@
             </div>
             <div class="item">
                 <svg class="ldz-icon" aria-hidden="true" focusable="false"><use href="#ldz-por"/></svg> <span>Pôr do Sol</span> <strong id="sunset">--:--</strong>
+            </div>
+            <div class="item">
+                <svg class="ldz-icon" aria-hidden="true" focusable="false"><use href="#ldz-relogio"/></svg> <span>Hora dos dados</span> <strong><time id="horaLocal">--:--</time></strong>
             </div>
         </div>
         

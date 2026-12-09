@@ -445,10 +445,8 @@ body{
 .radar-container{
    position:relative;
    width:100%;
-   margin:12px 0;
+   margin-bottom:12px;
 }
-.radar-botao{ cursor:pointer; max-width:100%; box-sizing:border-box; }
-.radar-botao::-webkit-details-marker{ display:none; }
 .radar-fonte, .sinal-radar{ margin:8px 0; font-size:.83rem; }
 .radar-fonte a, .sinal-radar a{ color:inherit; text-decoration:underline; }
 

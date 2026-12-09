@@ -124,9 +124,14 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
                             radarCenario === 'eco único' ? ecoUnicoPng : mapaPng });
                 }
                 if (url.pathname.endsWith('/reverse')) chamadasReverse++;
-                if (url.hostname === 'www.rainviewer.com') chamadasRadar++;
+                if (url.hostname === 'www.rainviewer.com') {
+                    assert.notEqual(await page.locator('#tempAtual').textContent(), '--°');
+                    assert.equal(await page.locator('.previsao-card').count(), 12);
+                    chamadasRadar++;
+                }
                 return route.fulfill({ body: '<html>Radar simulado</html>', contentType: 'text/html' });
             });
+            const mapaInicial = page.waitForRequest(req => req.url().startsWith('https://www.rainviewer.com/map.html'));
             await page.goto(origin);
             await page.waitForFunction(() => document.querySelector('#tempAtual').textContent === '22°');
             const leve = perfil === 'android';
@@ -170,6 +175,8 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
             await page.click('#controleLocalizacao');
             await page.waitForFunction(() => document.querySelector('#coordenadasLocalizacao').textContent === '');
 
+            await page.locator('#mapaRadar').scrollIntoViewIfNeeded();
+            await mapaInicial; // O iframe é carregado sem clicar em nenhum controle.
             const climaAntes = chamadasClima;
             const radarAntes = chamadasRadar;
             await page.click('#btnModo');
@@ -189,11 +196,7 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
             assert.equal(chamadasReverse, 0);
             assert.equal(await page.evaluate(() => opcoesGPS[0].maximumAge), 300000);
 
-            assert.equal(chamadasRadar, 0);
-            assert.equal(await page.locator('#mapaRadar').getAttribute('src'), null);
-            const pedidoMapa = page.waitForRequest(req => req.url().startsWith('https://www.rainviewer.com/map.html'));
-            await page.locator('#painelRadar summary').click();
-            await pedidoMapa;
+            assert.equal(await page.locator('#mapaRadar').getAttribute('loading'), 'lazy');
 
             await page.fill('#cidade', 'Rio');
             await page.waitForSelector('.cidade-item');
@@ -270,7 +273,7 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
                 assert.equal(await page.locator('#tempAtual').textContent(), '24°');
                 assert.match(await page.locator('#statusChuva').textContent(), /Tempo Estável/);
                 assert.equal(await page.locator('#sinalRadar').isVisible(), false);
-                assert.equal(await page.locator('#mapaRadar').getAttribute('src'), null);
+                assert.match(await page.locator('#mapaRadar').getAttribute('src'), /rainviewer\.com\/map\.html/);
                 radarCenario = 'chuva';
                 liberarTile();
                 await page.locator('#sinalRadar').waitFor({ state: 'visible' });

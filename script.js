@@ -216,7 +216,6 @@ async function atualizarClima() {
         climaAtual.deslocamentoUTC = Number.isFinite(dados.utc_offset_seconds)
             ? dados.utc_offset_seconds : 0;
 
-        atualizarMapa();
         renderizar12Horas(dados.hourly, dados.daily);
         atualizarDescricao(dados.hourly);
         atualizarCeu();
@@ -227,7 +226,11 @@ async function atualizarClima() {
         atualizarEstrelas();
         modeloPronto = true;
         ultimaAtualizacao = Date.now();
-        setTimeout(() => consultarRadar(latitude, longitude, localizacao), 0);
+        setTimeout(() => {
+            if (consulta !== versaoConsultaClima || localizacao !== versaoLocalizacao) return;
+            atualizarMapa();
+            consultarRadar(latitude, longitude, localizacao);
+        }, 0);
     }
     catch (erro) {
         if (consulta !== versaoConsultaClima || localizacao !== versaoLocalizacao) return;
@@ -480,11 +483,9 @@ async function consultarRadar(latitude, longitude, versao) {
 }
 
 function atualizarMapa() {
-    if (!$("painelRadar").open || LAT === null || LON === null) return;
     const url = `https://www.rainviewer.com/map.html?loc=${LAT},${LON},10&oFa=0&layer=radar`;
     if ($("mapaRadar").getAttribute("src") !== url) $("mapaRadar").src = url;
 }
-$("painelRadar").addEventListener("toggle", atualizarMapa);
 
 /* =====================================================
    BUSCA DE CIDADE

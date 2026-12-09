@@ -1113,7 +1113,7 @@ function criarTrajetoRaio() {
     $("ldz-raio-tronco").setAttribute("d", caminho(pontos));
     $("ldz-raio-ramos").setAttribute("d", ramos.join(" "));
     $("lightning").style.setProperty("--raio-x", `${(pontos[0][0] / largura * 100).toFixed(1)}%`);
-    $("lightning").style.setProperty("--raio-duracao", `${1050 + Math.round(Math.random() * 300)}ms`);
+    $("lightning").style.setProperty("--raio-duracao", `${700 + Math.round(Math.random() * 150)}ms`);
 }
 
 function iniciarRelampagos() {

@@ -9,8 +9,8 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css?v=20261201-sol-local">
-    <script defer src="script.js?v=20261201-sol-local"></script>
+    <link rel="stylesheet" href="style.css?v=20261209-radar-regional">
+    <script defer src="script.js?v=20261209-radar-regional"></script>
 </head>
 
 <body>
@@ -123,6 +123,10 @@
         <div id="statusChuva" class="status" role="status">
             Carregando clima...
         </div>
+        <p id="sinalRadar" class="sinal-radar" role="status" hidden>
+            Radar indica chuva na região ·
+            <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>
+        </p>
         <div class="descricao">
             <p id="descricaoAtual" class="descricao">...</p>
         </div>
@@ -154,10 +158,15 @@
 
     <!-- RADAR -->
     <section class="radar">
-        <div class="radar-container">
-            <iframe id="mapaRadar" title="Radar Meteorológico" allowfullscreen>
-            </iframe>
-        </div>
+        <details id="painelRadar">
+            <summary class="btn-ipmet radar-botao">
+                <svg class="ldz-icon" aria-hidden="true" focusable="false"><use href="#ldz-radar"/></svg> Mapa de radar
+            </summary>
+            <div class="radar-container">
+                <iframe id="mapaRadar" title="Radar Meteorológico" allowfullscreen></iframe>
+            </div>
+        </details>
+        <p class="radar-fonte">Dados de radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a></p>
 
 		<a
             href="https://www.cptec.inpe.br/dsat/" target="_blank" rel="noopener noreferrer" class="btn-ipmet">

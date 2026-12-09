@@ -64,6 +64,10 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
             let chamadasRadar = 0, chamadasReverse = 0, chamadasClima = 0, falhar = false;
             let atrasar = false, liberar, inicioAtrasada;
             let consulta = previsao();
+            let radarCenario = 'indisponível', mapaPng, mascaraPng, ecoForaPng, ecoUnicoPng;
+            let quadroEm, chamadasIndice = 0, chamadasTile = 0, liberarTile;
+            let sinalizarTile;
+            const cors = { 'Access-Control-Allow-Origin': '*' };
             page.on('pageerror', e => erros.push(e.message));
             await page.route('**/*', async route => {
                 const url = new URL(route.request().url());
@@ -92,6 +96,32 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
                         { name: 'Campinas', admin1: 'São Paulo', country: 'Brasil',
                             latitude: -22.9, longitude: -47.06 }
                     ] } });
+                }
+                if (url.hostname === 'api.rainviewer.com') {
+                    chamadasIndice++;
+                    if (radarCenario === 'indisponível') return route.fulfill({ status: 503, headers: cors });
+                    const atraso = radarCenario === 'antigo' ? 1_201 : 60;
+                    return route.fulfill({ headers: cors, json: {
+                        host: 'https://tilecache.rainviewer.com',
+                        radar: { past: [{ time: quadroEm - atraso, path: '/v2/radar/012345abcdef' }] }
+                    } });
+                }
+                if (url.hostname === 'tilecache.rainviewer.com') {
+                    const cobertura = url.pathname.includes('/coverage/');
+                    if (!cobertura) {
+                        chamadasTile++;
+                        assert.match(url.pathname, /^\/v2\/radar\/012345abcdef\/256\/7\/\d+\/\d+\/2\/0_0\.png$/);
+                    }
+                    if (!cobertura && radarCenario === 'atrasado') {
+                        sinalizarTile();
+                        await new Promise(resolve => liberarTile = resolve);
+                    }
+                    if (cobertura && radarCenario === 'sem cobertura') {
+                        return route.fulfill({ headers: cors, status: 503 });
+                    }
+                    return route.fulfill({ headers: cors, contentType: 'image/png',
+                        body: cobertura ? mascaraPng : radarCenario === 'eco longe' ? ecoForaPng :
+                            radarCenario === 'eco único' ? ecoUnicoPng : mapaPng });
                 }
                 if (url.pathname.endsWith('/reverse')) chamadasReverse++;
                 if (url.hostname === 'www.rainviewer.com') chamadasRadar++;
@@ -159,6 +189,12 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
             assert.equal(chamadasReverse, 0);
             assert.equal(await page.evaluate(() => opcoesGPS[0].maximumAge), 300000);
 
+            assert.equal(chamadasRadar, 0);
+            assert.equal(await page.locator('#mapaRadar').getAttribute('src'), null);
+            const pedidoMapa = page.waitForRequest(req => req.url().startsWith('https://www.rainviewer.com/map.html'));
+            await page.locator('#painelRadar summary').click();
+            await pedidoMapa;
+
             await page.fill('#cidade', 'Rio');
             await page.waitForSelector('.cidade-item');
             await page.locator('.cidade-item').first().click();
@@ -207,6 +243,74 @@ function previsao(temperatura = 22, chuva = .1, codigo = 51) {
                 }, code);
                 await page.click('#btnGPS');
                 assert.match(await page.locator('#cidadeAtual').textContent(), new RegExp(texto));
+            }
+            if (perfil === 'desktop') {
+                const fabricarPng = async (x, y, w) => Buffer.from(await page.evaluate(([x,y,w]) => {
+                    const c = document.createElement('canvas');
+                    c.width = c.height = 256;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#009ad5';
+                    if (w) ctx.fillRect(x, y, w, 1);
+                    return c.toDataURL().split(',')[1];
+                }, [x,y,w]), 'base64');
+                [mapaPng, mascaraPng, ecoForaPng, ecoUnicoPng] = await Promise.all([
+                    fabricarPng(113, 146, 3), fabricarPng(0, 0, 0),
+                    fabricarPng(50, 50, 3), fabricarPng(113, 146, 1)
+                ]);
+                falhar = false;
+                consulta = previsao(24, 0, 3);
+                consulta.hourly.precipitation_probability.fill(0);
+                consulta.hourly.precipitation.fill(0);
+                consulta.hourly.weather_code.fill(0);
+                quadroEm = Math.floor(Date.now() / 1000);
+                radarCenario = 'atrasado';
+                const tileIniciou = new Promise(resolve => sinalizarTile = resolve);
+                await page.reload();
+                await tileIniciou;
+                assert.equal(await page.locator('#tempAtual').textContent(), '24°');
+                assert.match(await page.locator('#statusChuva').textContent(), /Tempo Estável/);
+                assert.equal(await page.locator('#sinalRadar').isVisible(), false);
+                assert.equal(await page.locator('#mapaRadar').getAttribute('src'), null);
+                radarCenario = 'chuva';
+                liberarTile();
+                await page.locator('#sinalRadar').waitFor({ state: 'visible' });
+                assert.match(await page.locator('#sinalRadar').textContent(), /Radar indica chuva na região/);
+                assert.match(await page.locator('#statusChuva').textContent(), /Sem chuva no modelo/);
+                assert.equal(await page.locator('.drop').count(), 0);
+                const indiceAntes = chamadasIndice, tilesAntes = chamadasTile;
+                await page.click('#btnGPS');
+                await page.locator('#sinalRadar').waitFor({ state: 'visible' });
+                assert.equal(chamadasIndice, indiceAntes);
+                assert.equal(chamadasTile, tilesAntes);
+
+                for (const cenario of ['antigo', 'indisponível', 'sem cobertura', 'eco longe', 'eco único']) {
+                    radarCenario = cenario;
+                    const alvo = page.waitForResponse(r => cenario === 'sem cobertura' ? r.url().includes('/coverage/') :
+                        cenario.startsWith('eco ') ? r.url().includes('/v2/radar/') : r.url().includes('weather-maps.json'));
+                    const antes = chamadasTile;
+                    await page.reload();
+                    await alvo;
+                    await page.waitForTimeout(220);
+                    assert.equal(await page.locator('#tempAtual').textContent(), '24°');
+                    assert.equal(await page.locator('#sinalRadar').isVisible(), false, cenario);
+                    if (cenario === 'antigo' || cenario === 'indisponível') assert.equal(chamadasTile, antes);
+                }
+                // Um quadro da cidade anterior não pode alterar o resultado ao chegar atrasado.
+                radarCenario = 'atrasado';
+                const tileAntigo = new Promise(resolve => sinalizarTile = resolve);
+                await page.reload();
+                await tileAntigo;
+                const soltar = liberarTile;
+                radarCenario = 'eco longe';
+                await page.fill('#cidade', 'Cam');
+                await page.waitForSelector('.cidade-item');
+                await page.press('#cidade', 'ArrowUp');
+                await page.press('#cidade', 'Enter');
+                await page.waitForFunction(() => document.querySelector('#cidadeAtual').textContent.startsWith('Campinas'));
+                soltar();
+                await page.waitForTimeout(400);
+                assert.equal(await page.locator('#sinalRadar').isVisible(), false);
+                console.log('Radar: previsão primeiro, sinal regional, cache, quadro antigo, falha, falta de cobertura, ruído e troca de cidade OK');
             }
             assert.deepEqual(erros, []);
             await context.close();

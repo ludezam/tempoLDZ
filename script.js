@@ -131,8 +131,6 @@ $("detalhesLocalizacao").addEventListener("toggle", () => {
 function iniciarGPS(forcarAtualizacao = false) {
     ocultarLocalizacao();
     const versao = ++versaoLocalizacao;
-    modeloPronto = false;
-    prepararRadarDaLocalizacao();
     $("cidadeAtual").textContent =
         "Buscando localização...";
     if (!navigator.geolocation) {
@@ -176,8 +174,6 @@ function iniciarGPS(forcarAtualizacao = false) {
 async function atualizarClima() { 
     if (LAT === null || LON === null)
         return;
-    modeloPronto = false;
-    prepararRadarDaLocalizacao();
     const consulta = ++versaoConsultaClima;
     const localizacao = versaoLocalizacao;
     const latitude = LAT;
@@ -216,6 +212,7 @@ async function atualizarClima() {
         climaAtual.deslocamentoUTC = Number.isFinite(dados.utc_offset_seconds)
             ? dados.utc_offset_seconds : 0;
 
+        atualizarMapa();
         renderizar12Horas(dados.hourly, dados.daily);
         atualizarDescricao(dados.hourly);
         atualizarCeu();
@@ -224,13 +221,7 @@ async function atualizarClima() {
         atualizarChuva();
         atualizarNeblina();
         atualizarEstrelas();
-        modeloPronto = true;
         ultimaAtualizacao = Date.now();
-        setTimeout(() => {
-            if (consulta !== versaoConsultaClima || localizacao !== versaoLocalizacao) return;
-            atualizarMapa();
-            consultarRadar(latitude, longitude, localizacao);
-        }, 0);
     }
     catch (erro) {
         if (consulta !== versaoConsultaClima || localizacao !== versaoLocalizacao) return;
@@ -270,10 +261,6 @@ function atualizarInterface() {
         infoChuva.style.display = "none";
     }
 
-    atualizarStatusClima();
-}
-
-function atualizarStatusClima() {
     if (climaAtual.chuva > 0.5) {
         textoComIcone($("statusChuva"), "aviso", "Chuva Forte", "ldz-alerta-forte");
     }
@@ -287,7 +274,7 @@ function atualizarStatusClima() {
         textoComIcone($("statusChuva"), "aviso", "Chuva nas próximas horas", "ldz-alerta");
     }
     else {
-        textoComIcone($("statusChuva"), "estavel", sinalRadar ? "Sem chuva no modelo" : "Tempo Estável", "ldz-estavel");
+        textoComIcone($("statusChuva"), "estavel", "Tempo Estável", "ldz-estavel");
     }
 }
 
@@ -335,153 +322,6 @@ function atualizarDescricao(h) {
 /* =====================================================
    RADAR
 ===================================================== */
-const RADAR_ORIGEM = "https://tilecache.rainviewer.com";
-const RADAR_INDICE = "https://api.rainviewer.com/public/weather-maps.json";
-const RADAR_ZOOM = 7;
-const RADAR_TAMANHO = 256;
-const RADAR_INTERVALO = 10 * 60_000;
-const RADAR_VALIDADE = 20 * 60_000;
-// Universal Blue (RainViewer), sem suavização: cores de chuva entre 20 e 80 dBZ.
-const RADAR_CORES = new Set(("00a3e0 009ad5 0091ca 0088bf 007fb4 0077aa 0070a3 00699c 006295 005b8e " +
-    "005588 005180 004e78 004a70 004768 ffee00 ffe000 ffd200 ffc500 ffb700 ffaa00 ff9f00 ff9500 ff8b00 " +
-    "ff8100 ff4400 f23600 e62800 d91b00 cd0d00 c10000 a80000 8f0000 760000 5d0000 ffaaff ff9fff " +
-    "ff95ff ff8bff ff81ff ff77ff ff6cff ff62ff ff58ff ff4eff ffffff 00ff00").split(" ").map(c => parseInt(c, 16)));
-let localRadar = -1;
-let consultaRadarEm = -Infinity;
-let quadroRadar;
-let sinalRadar = false;
-let modeloPronto = false;
-let expirarRadar;
-const cacheRadar = new Map();
-
-function buscarRecursoRadar(url, json = false) {
-    const agora = Date.now();
-    const anterior = cacheRadar.get(url);
-    if (anterior && anterior.ate > agora) return anterior.pedido;
-
-    const controlador = new AbortController();
-    const espera = setTimeout(() => controlador.abort(), 7_000);
-    const pedido = fetch(url, { signal: controlador.signal, credentials: "omit",
-        priority: "low", referrerPolicy: "no-referrer" }).then(async resposta => {
-        if (!resposta.ok) throw new Error("Radar indisponível");
-        if (json) return resposta.json();
-        if (!/^image\/png(?:;|$)/i.test(resposta.headers.get("Content-Type") || "")) {
-            throw new Error("Imagem de radar inválida");
-        }
-        const arquivo = await resposta.blob();
-        if (arquivo.size > 256 * 1024) throw new Error("Imagem de radar maior que o esperado");
-        return arquivo;
-    }).finally(() => clearTimeout(espera));
-    cacheRadar.set(url, { ate: agora + (json ? RADAR_INTERVALO - 15_000 : 6 * RADAR_INTERVALO), pedido });
-    if (cacheRadar.size > 18) cacheRadar.delete(cacheRadar.keys().next().value);
-    return pedido;
-}
-
-function prepararRadarDaLocalizacao() {
-    if (localRadar === versaoLocalizacao) return;
-    localRadar = versaoLocalizacao;
-    consultaRadarEm = -Infinity;
-    definirSinalRadar(false);
-}
-
-function definirSinalRadar(ativo, validade = 0) {
-    clearTimeout(expirarRadar);
-    sinalRadar = ativo;
-    $("sinalRadar").hidden = !ativo;
-    if (modeloPronto) atualizarStatusClima();
-    if (ativo) expirarRadar = setTimeout(() => definirSinalRadar(false), Math.max(0, validade - Date.now()));
-}
-
-function recortesRadar(latitude, longitude) {
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 85) return [];
-    const tiles = 2 ** RADAR_ZOOM;
-    const mundo = tiles * RADAR_TAMANHO;
-    const latRad = latitude * Math.PI / 180;
-    const x = (longitude + 180) / 360 * mundo;
-    const y = (1 - Math.asinh(Math.tan(latRad)) / Math.PI) / 2 * mundo;
-    const raio = 12 / (40075 * Math.cos(latRad) / mundo); // ~12 km ao redor, não chuva na rua.
-    const t = RADAR_TAMANHO;
-    const recortes = [];
-    for (let ty = Math.max(0, Math.floor((y - raio) / t)); ty <= Math.min(tiles - 1, Math.floor((y + raio) / t)); ty++) {
-        for (let tx = Math.floor((x - raio) / t); tx <= Math.floor((x + raio) / t); tx++) {
-            const cx = x - tx * t, cy = y - ty * t;
-            const esq = Math.max(0, Math.floor(cx - raio));
-            const topo = Math.max(0, Math.floor(cy - raio));
-            recortes.push({ id: `${t}/${RADAR_ZOOM}/${(tx % tiles + tiles) % tiles}/${ty}`,
-                cx, cy, raio, esq, topo, w: Math.min(t, Math.ceil(cx + raio)) - esq,
-                h: Math.min(t, Math.ceil(cy + raio)) - topo });
-        }
-    }
-    return recortes;
-}
-
-async function pixelsDoRadar(url, r) {
-    const arquivo = await buscarRecursoRadar(url);
-    const objeto = URL.createObjectURL(arquivo);
-    try {
-        const imagem = new Image();
-        imagem.src = objeto;
-        await imagem.decode();
-        if (imagem.naturalWidth !== RADAR_TAMANHO || imagem.naturalHeight !== RADAR_TAMANHO) {
-            throw new Error("Dimensões de radar inválidas");
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = r.w;
-        canvas.height = r.h;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(imagem, r.esq, r.topo, r.w, r.h, 0, 0, r.w, r.h);
-        return ctx.getImageData(0, 0, r.w, r.h).data;
-    } finally {
-        URL.revokeObjectURL(objeto);
-    }
-}
-
-async function pixelsDeChuva(quadro, r) {
-    const dados = await pixelsDoRadar(`${RADAR_ORIGEM}${quadro.path}/${r.id}/2/0_0.png`, r);
-    const ecos = [];
-    for (let j = 0; j < r.h; j++) {
-        for (let i = 0; i < r.w; i++) {
-            const px = (j * r.w + i) * 4;
-            if (dados[px + 3] !== 255 ||
-                !RADAR_CORES.has(dados[px] * 65536 + dados[px + 1] * 256 + dados[px + 2])) continue;
-            if (Math.hypot(i + r.esq + 0.5 - r.cx, j + r.topo + 0.5 - r.cy) <= r.raio) ecos.push(px);
-        }
-    }
-    if (!ecos.length || document.hidden) return 0;
-    const cobertura = await pixelsDoRadar(`${RADAR_ORIGEM}/v2/coverage/0/${r.id}/0/0_0.png`, r);
-    return ecos.filter(px => cobertura[px + 3] === 0).length;
-}
-
-async function consultarRadar(latitude, longitude, versao) {
-    const agora = Date.now();
-    if (document.hidden || versao !== versaoLocalizacao || agora - consultaRadarEm < RADAR_INTERVALO - 15_000) return;
-    const recortes = recortesRadar(latitude, longitude);
-    if (!recortes.length) return;
-    consultaRadarEm = agora;
-    try {
-        const indice = await buscarRecursoRadar(RADAR_INDICE, true);
-        if (indice.host !== RADAR_ORIGEM || !Array.isArray(indice.radar?.past)) return;
-        const quadro = indice.radar.past.filter(q => Number.isFinite(q?.time) &&
-            typeof q.path === "string" && /^\/v2\/radar\/[a-z0-9-]{6,40}$/i.test(q.path))
-            .reduce((ultimo, q) => !ultimo || q.time > ultimo.time ? q : ultimo, null);
-        const atual = () => versao === versaoLocalizacao && !document.hidden;
-        if (!quadro || !atual() || quadro.time * 1000 > Date.now() + 60_000 ||
-            Date.now() - quadro.time * 1000 >= RADAR_VALIDADE) return;
-        if (quadroRadar?.versao === versao && quadroRadar.time >= quadro.time) return;
-
-        // Só o quadro mais recente, normalmente um PNG; vizinhos apenas na borda da grade.
-        const ecos = await Promise.all(recortes.map(r => pixelsDeChuva(quadro, r).catch(() => null)));
-        const validade = quadro.time * 1000 + RADAR_VALIDADE;
-        if (!atual() || Date.now() >= validade) return;
-        const confirmado = ecos.reduce((total, n) => total + (n ?? 0), 0) >= 2;
-        if (!confirmado && ecos.includes(null)) return; // Falha de cobertura/API não implica tempo seco.
-        quadroRadar = { versao, time: quadro.time };
-        definirSinalRadar(confirmado, validade);
-    } catch {
-        // A previsão e o estado do modelo não dependem da disponibilidade do radar.
-    }
-}
-
 function atualizarMapa() {
     const url = `https://www.rainviewer.com/map.html?loc=${LAT},${LON},10&oFa=0&layer=radar`;
     if ($("mapaRadar").getAttribute("src") !== url) $("mapaRadar").src = url;

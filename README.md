@@ -66,7 +66,7 @@ Capturas do Tempo LDZ com dados meteorológicos de demonstração. Clique em uma
 - Precipitação atual e probabilidade horária de precipitação.
 - Resumo de chuva e cartões horários para as próximas 12 horas.
 - Nascer e pôr do sol e horário dos dados atuais.
-- Sinal regional de chuva pelo RainViewer, mapa incorporado e links para satélite GOES/CPTEC e IPMet.
+- Radar RainViewer incorporado e links para satélite GOES/CPTEC e IPMet.
 - Cenário de dia/noite com sol, lua, estrelas, nuvens, chuva e efeitos de tempestade.
 - Modo leve para reduzir o custo visual em telas pequenas e equipamentos com poucos processadores lógicos.
 - Atualização automática e proteção contra respostas atrasadas de outra cidade.
@@ -90,7 +90,7 @@ A localização do computador pode ser estimada por rede/Wi-Fi e diferir da loca
 
 1. Digite pelo menos **duas letras**.
 2. Após **300 ms** sem nova digitação, o site consulta até **oito sugestões**.
-3. Confira cidade, estado e país e selecione uma opção. A previsão aparece primeiro e o sinal regional do radar é consultado em segundo plano. O mapa aparece na página sem exigir um clique.
+3. Confira cidade, estado e país e selecione uma opção. O clima e o radar carregam automaticamente.
 
 | Comando | Resultado |
 | --- | --- |
@@ -213,7 +213,7 @@ O layout é responsivo. O modo leve é escolhido na abertura conforme a regra:
 | Relâmpagos | Efeito eventual para códigos 95, 96 e 99 | Desativados |
 | Cartões | Transparências e desfoques | Fundos opacos com maior contraste |
 | Brilho de sol/lua | Sombras | Sem sombras externas |
-| Radar | Sinal regional em segundo plano; mapa incorporado | Mesmo comportamento |
+| Radar | RainViewer automático | Mesmo RainViewer automático |
 
 A capacidade é uma **heurística**, não um benchmark. Largura de tela e processadores lógicos não medem diretamente GPU, memória ou desempenho. A regra é avaliada ao abrir a página; redimensionar ou girar o aparelho não muda o modo automaticamente.
 
@@ -305,13 +305,7 @@ Parâmetros: `name`, `language=pt` e `count=8` para sugestões ou `count=1` para
 https://www.rainviewer.com/map.html?loc=<latitude>,<longitude>,10&oFa=0&layer=radar
 ```
 
-O mapa é exibido automaticamente, sem clique. A URL só é definida depois que a previsão é mostrada, e o navegador pode adiar a transferência até o mapa se aproximar da área visível. A centralização só muda quando a localização muda. O IPMet segue como link externo.
-
-Após mostrar a previsão, o site consulta a [API do RainViewer](https://www.rainviewer.com/api/weather-maps-api.html) em segundo plano, aproximadamente a cada 10 minutos enquanto a página está visível. O aviso **Radar indica chuva na região** considera apenas o quadro mais recente (com até 20 minutos) e ecos de chuva na área de cerca de 12 km em torno do local. Normalmente baixa uma imagem pequena; consulta a máscara de cobertura se houver ecos e só baixa recortes vizinhos quando a área cruza uma borda. A consulta automática usa os índices dos recortes, sem enviar o GPS exato ao RainViewer. Os dados ficam em memória para evitar consultas repetidas.
-
-A ausência do aviso não confirma tempo seco. Sem quadro recente, cobertura ou API disponível, a previsão do Open-Meteo continua independente. O sinal regional não muda os dados da previsão nem ativa as animações de chuva.
-
-**Restauração:** a versão imediatamente anterior à integração está preservada na [branch de backup](https://github.com/ludezam/tempoLDZ/tree/backup/antes-radar-2026-12-09), commit [4497cc6](https://github.com/ludezam/tempoLDZ/commit/4497cc6a0c7f7004a6f12befa668da364fb7fd29). Para retirar só a integração, reverta o commit que a introduziu na branch `main`, sem reset forçado, e aguarde o GitHub Pages publicar.
+O iframe é carregado automaticamente após uma previsão bem-sucedida. Ele mantém a URL e os parâmetros do projeto. Atualizações do clima para a mesma coordenada não recarregam o mapa inteiro; uma mudança de coordenada atualiza sua centralização.
 
 ### Outros links
 

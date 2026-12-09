@@ -447,8 +447,6 @@ body{
    width:100%;
    margin-bottom:12px;
 }
-.radar-fonte, .sinal-radar{ margin:8px 0; font-size:.83rem; }
-.radar-fonte a, .sinal-radar a{ color:inherit; text-decoration:underline; }
 
 #mapaRadar{
    width:100%;

@@ -61,7 +61,7 @@ body{
 .sun {
    width:164px;
    height:164px;
-   background:url("sol.webp") center / contain no-repeat;
+   background:url("sol.webp?v=20261212-difuso") center / contain no-repeat;
    transform:translate3d(calc(var(--sol-x, 50vw) - 50%), calc(var(--sol-y, 82vh) - 50%), 0);
    filter:sepia(var(--sol-calor, 0)) saturate(calc(1 + var(--sol-calor, 0) * .6));
    z-index:-5;

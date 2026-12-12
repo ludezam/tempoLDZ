@@ -604,6 +604,12 @@ button:hover{
    gap:12px;
 }
 
+@media (min-width:900px) {
+   #previsao12h {
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+   }
+}
+
 .previsao-card{
    padding:14px;
    border-radius:24px;

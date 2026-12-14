@@ -135,7 +135,7 @@ A animação de gotas só aparece quando a precipitação atual é maior que zer
 A ordem de prioridade do indicador principal é:
 
 1. Precipitação atual acima de **0,5 mm**: **Chuva Forte**.
-2. Precipitação positiva ou código de chuva: **Chovendo agora**.
+2. Precipitação positiva ou código de chuva: **Chovendo agora na região**.
 3. Probabilidade da hora atual acima de **40%**: **Chuva Chegando**.
 4. Chuva prevista no resumo das 12 horas: **Chuva nas próximas horas**.
 5. Nenhuma das condições acima: **Tempo Estável**.

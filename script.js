@@ -276,7 +276,7 @@ function atualizarInterface() {
         textoComIcone($("statusChuva"), "aviso", "Chuva Forte", "ldz-alerta-forte");
     }
     else if (choveAgora()) {
-        textoComIcone($("statusChuva"), "chuva-contorno", "Chovendo agora");
+        textoComIcone($("statusChuva"), "chuva-contorno", "Chovendo agora na região");
     }
     else if (climaAtual.probabilidade > 40) {
         textoComIcone($("statusChuva"), "aviso", "Chuva Chegando", "ldz-alerta");

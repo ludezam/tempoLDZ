@@ -58,6 +58,8 @@ let climaAtual = {
     weatherCode: 0,
     sunrise: null,
     sunset: null,
+    moonrise: null,
+    moonset: null,
     horarioLocal: null,
     deslocamentoUTC: 0,
     proximaChuva: false,
@@ -219,6 +221,11 @@ async function atualizarClima() {
         climaAtual.horarioLocal = dados.current.time;
         climaAtual.deslocamentoUTC = Number.isFinite(dados.utc_offset_seconds)
             ? dados.utc_offset_seconds : 0;
+        const horariosLua = calcularHorariosLua(
+            climaAtual.horarioLocal.slice(0, 10), climaAtual.deslocamentoUTC, LAT, LON
+        );
+        climaAtual.moonrise = horariosLua.moonrise;
+        climaAtual.moonset = horariosLua.moonset;
 
         atualizarMapa();
         renderizar12Horas(dados.hourly, dados.daily);
@@ -253,6 +260,8 @@ function atualizarInterface() {
 
     $("sunrise").textContent = climaAtual.sunrise.slice(11,16);
     $("sunset").textContent = climaAtual.sunset.slice(11,16);
+    $("moonrise").textContent = climaAtual.moonrise ?? "—";
+    $("moonset").textContent = climaAtual.moonset ?? "—";
     $("horaLocal").textContent = climaAtual.horarioLocal.slice(11,16);
     $("horaLocal").dateTime = climaAtual.horarioLocal;
     $("horaLocal").title = `Dados de ${climaAtual.horarioLocal.slice(8,10)}/${climaAtual.horarioLocal.slice(5,7)}/${climaAtual.horarioLocal.slice(0,4)} · horário da cidade`;
@@ -774,6 +783,41 @@ function desenharSombraLua(fracaoIluminada) {
 const RAD_PARA_GRAUS = 180 / Math.PI;
 const HORIZONTE_SOL = -0.833;
 
+// Calcula os cruzamentos do horizonte lunar no dia civil da cidade selecionada.
+function calcularHorariosLua(dataLocal, deslocamentoUTC, latitude, longitude) {
+    const inicioLocal = new Date(`${dataLocal}T00:00:00Z`).getTime();
+    const inicioUTC = inicioLocal - deslocamentoUTC * 1000;
+    const duracaoDia = 24 * 60 * 60 * 1000;
+    const passo = 5 * 60 * 1000;
+    const altitudeEm = instante => astronomiaLocal.getMoonPosition(
+        new Date(instante), latitude, longitude
+    ).altitude;
+    const formatar = instante => {
+        const horaLocal = new Date(instante + deslocamentoUTC * 1000);
+        return `${String(horaLocal.getUTCHours()).padStart(2, "0")}:${String(horaLocal.getUTCMinutes()).padStart(2, "0")}`;
+    };
+
+    let anteriorMs = inicioUTC;
+    let anteriorAlt = altitudeEm(anteriorMs);
+    let nascer = null;
+    let por = null;
+    for (let atualMs = inicioUTC + passo; atualMs <= inicioUTC + duracaoDia; atualMs += passo) {
+        const atualAlt = altitudeEm(atualMs);
+        if (nascer === null && anteriorAlt <= 0 && atualAlt > 0) {
+            nascer = anteriorMs + (atualMs - anteriorMs) * (-anteriorAlt / (atualAlt - anteriorAlt));
+        }
+        if (por === null && anteriorAlt >= 0 && atualAlt < 0) {
+            por = anteriorMs + (atualMs - anteriorMs) * (anteriorAlt / (anteriorAlt - atualAlt));
+        }
+        anteriorMs = atualMs;
+        anteriorAlt = atualAlt;
+    }
+    return {
+        moonrise: nascer === null ? null : formatar(nascer),
+        moonset: por === null ? null : formatar(por)
+    };
+}
+
 // Projeção estilizada para ambos os discos: leste à esquerda, oeste à direita.
 function projetarAstro(pos) {
     return {
@@ -786,7 +830,7 @@ function atualizarLua(agora, solAlt) {
     const lua = document.querySelector(".moon");
     const pos = astronomiaLocal.getMoonPosition(agora, LAT, LON);
     const alt = pos.altitude * RAD_PARA_GRAUS;
-    if (alt <= 0 || solAlt >= 0) {
+    if (alt <= 0) {
         lua.style.opacity = 0;
         return;
     }
@@ -804,7 +848,7 @@ function atualizarLua(agora, solAlt) {
     $("sombraLua").setAttribute("d", desenharSombraLua(fase.fraction));
     const nuvens = limitar01(climaAtual.cloudCover / 100);
     lua.style.opacity = (0.96 - nuvens * 0.60) * limitar01(alt / 3)
-        * limitar01(-solAlt / 6) * limitar01(fase.fraction / 0.09);
+        * (solAlt >= 0 ? 0.72 : 1) * limitar01(fase.fraction / 0.09);
 }
 
 function atualizarSolLua(agora = new Date()) {

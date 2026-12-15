@@ -65,7 +65,7 @@ Capturas do Tempo LDZ com dados meteorológicos de demonstração. Clique em uma
 - Temperatura, sensação térmica, umidade, velocidade e direção do vento.
 - Precipitação atual e probabilidade horária de precipitação.
 - Resumo de chuva e cartões horários para as próximas 12 horas.
-- Nascer e pôr do sol e horário dos dados atuais.
+- Nascer e pôr do sol e da lua, além do horário dos dados atuais.
 - Radar RainViewer incorporado e links para satélite GOES/CPTEC e IPMet.
 - Cenário de dia/noite com sol, lua, estrelas, nuvens, chuva e efeitos de tempestade.
 - Modo leve para reduzir o custo visual em telas pequenas e equipamentos com poucos processadores lógicos.
@@ -125,6 +125,7 @@ Os dados atuais e os horários futuros têm funções diferentes:
 | Nebulosidade | `current.cloud_cover` | Cobertura de nuvens em % |
 | Condição | `current.weather_code` | Código meteorológico WMO |
 | Sol | `daily.sunrise` / `daily.sunset` | Horários de nascer e pôr do sol da cidade |
+| Lua | Calculado localmente a partir da posição astronômica | Horários aproximados de nascer e pôr no dia da cidade selecionada |
 
 A consulta `current` utilizada não inclui probabilidade. Esse valor é obtido da série **horária**, com correspondência pela data e hora. Caso a hora não exista, o valor usado é zero.
 
@@ -159,7 +160,7 @@ A API usa `timezone=auto`, devolvendo horários civis da localização consultad
 
 Essa base é uma ferramenta interna de comparação; **não significa que os horários exibidos sejam UTC**. Na interface, os horários pertencem à cidade consultada.
 
-“Hora dos dados” é o horário de `current.time`, isto é, a referência temporal dos dados fornecidos pelo serviço. Não é o instante em que o navegador terminou de baixar a resposta. O cenário se baseia nessa referência e avança quando os dados são atualizados.
+“Hora dos dados” é o horário de `current.time`, isto é, a referência temporal dos dados fornecidos pelo serviço. Não é o instante em que o navegador terminou de baixar a resposta. O cenário se baseia nessa referência e avança quando os dados são atualizados. Os horários da Lua são estimados pelo módulo astronômico local, considerando a data e o fuso da cidade; podem diferir alguns minutos de uma efeméride especializada.
 
 ### Atualização e concorrência
 
@@ -458,7 +459,7 @@ Para relatar um erro, informe navegador, sistema, cidade/estado/país, se foi GP
 - O clima é fornecido por modelos/serviços externos; não equivale a uma medição presencial nem garante chuva em uma rua específica.
 - Não há funcionamento offline, histórico, cidade favorita persistida ou notificações.
 - Não há nome automático de cidade por GPS; adicionar isso requer avaliar um serviço reverso válido e seus termos.
-- O posicionamento do sol, a fase lunar e os efeitos são aproximações visuais, não efemérides astronômicas de precisão. O ciclo noturno aproxima o nascer seguinte com um dia de diferença.
+- O posicionamento do sol, a fase lunar e os efeitos são aproximações visuais, não efemérides astronômicas de precisão. Os horários de nascer e pôr da Lua também são estimados localmente, em passos de cinco minutos com interpolação, e podem diferir alguns minutos de uma efeméride especializada. A Lua aparece de dia quando está acima do horizonte e fica um pouco mais suave para manter o contraste.
 - Datas são tratadas como horários civis. Horas repetidas em transições de horário de verão não têm identificação de offset individual nesse formato.
 - Regiões polares podem ter nascer/pôr do sol ausentes; não há tratamento astronômico específico para dia/noite polar.
 - O modo visual é uma heurística e depende da identificação fornecida pelo navegador.

@@ -835,6 +835,13 @@ input:focus-visible, button:focus-visible, .btn-ipmet:focus-visible {
 }
 .dados-astro .item { padding-inline:clamp(10px, 4vw, 18px); }
 
+@media (min-width:900px) {
+   .astro .dados-astro {
+      grid-template-columns:repeat(5, minmax(0, 1fr));
+      width:min(100%, 60rem);
+   }
+}
+
 @media (max-width:279px) {
    .astro .dados-astro {
       grid-template-columns:minmax(0, 1fr);

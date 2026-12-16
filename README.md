@@ -473,6 +473,7 @@ Para relatar um erro, informe navegador, sistema, cidade/estado/país, se foi GP
 - Previsão e busca de cidades: **Open-Meteo**.
 - Radar incorporado: **RainViewer**.
 - Links complementares: **CPTEC/INPE** e **IPMet**.
+- Ícones vetoriais do satélite e da antena: [Twemoji](https://github.com/jdecked/twemoji), da Twitter, Inc. e colaboradores, sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Este README não concede uma licença de software. Não há arquivo `LICENSE` definido no repositório nesta revisão; uma licença explícita pode ser adicionada pelo responsável pelo projeto. Os dados e conteúdos externos continuam sujeitos às licenças e aos termos de seus respectivos provedores.
 

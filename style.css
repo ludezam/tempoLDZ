@@ -765,6 +765,7 @@ input:focus-visible, button:focus-visible, .btn-ipmet:focus-visible {
 }
 .item > .ldz-icon { width:21px; height:21px; }
 .btn-ipmet { gap:.42em; }
+.btn-ipmet .ldz-icon { width:1.35em; height:1.35em; }
 .previsao-card .ldz-weather-icon {
    width:43px;
    height:43px;

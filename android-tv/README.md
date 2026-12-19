@@ -2,16 +2,18 @@
 
 Aplicativo em tela cheia para Android TV, projetores e dispositivos com Android 8.0+ (API 26). A WebView abre o site Tempo LDZ e adapta os controles ao controle remoto.
 
-## Versão 1.6.8
+## Versão 1.7
 
-- Pacote: `br.com.ldz.tempotv`
-- APK: `Tempo-LDZ.apk` (nome usado pelo TV-LDZ)
-- versionCode: 15
+- Pacote: br.com.ldz.tempotv
+- APK: Tempo-LDZ.apk (nome usado pelo TV-LDZ)
+- versionCode: 17
 - minSdk: 26 · targetSdk: 34
-- Ícone de launcher e banner 16:9 atualizados com visual de vidro líquido.
+- Cinco cartões de Mais informações em uma linha, com a previsão de 12 horas mantida em duas fileiras.
+- Contornos roxos removidos dos controles.
+- Tela de fundo em tela cheia com seletor de modo leve ou normal no topo central. Use ↓ na previsão para abrir e ↑ para voltar.
 - Assinatura compatível com as versões anteriores.
-- Release: [Tempo LDZ 1.6.8](https://github.com/ludezam/tempoLDZ/releases/tag/v1.6.8)
-- Código-fonte: [Tempo-LDZ-Android-TV-source-1.6.8.zip](https://github.com/ludezam/tempoLDZ/blob/main/android-tv/Tempo-LDZ-Android-TV-source-1.6.8.zip)
+- Release: [Tempo LDZ 1.7](https://github.com/ludezam/tempoLDZ/releases/tag/v1.7)
+- Código-fonte: [Tempo-LDZ-Android-TV-source-1.7.zip](https://github.com/ludezam/tempoLDZ/blob/main/android-tv/Tempo-LDZ-Android-TV-source-1.7.zip)
 
 ## Correções anteriores
 

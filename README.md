@@ -481,12 +481,12 @@ Este README não concede uma licença de software. Não há arquivo `LICENSE` de
 
 O Tempo LDZ oferece um aplicativo em tela cheia para Android TV e projetores com Android 8.0+ (API 26).
 
-- **Versão:** [1.6.8](https://github.com/ludezam/tempoLDZ/releases/tag/v1.6.8)
-- **APK:** [`Tempo-LDZ.apk`](https://github.com/ludezam/tempoLDZ/releases/download/v1.6.8/Tempo-LDZ.apk), nome utilizado pelo TV-LDZ para instalar e atualizar.
+- **Versão:** [1.7](https://github.com/ludezam/tempoLDZ/releases/tag/v1.7)
+- **APK:** [`Tempo-LDZ.apk`](https://github.com/ludezam/tempoLDZ/releases/download/v1.7/Tempo-LDZ.apk), nome utilizado pelo TV-LDZ para instalar e atualizar.
 - **Pacote:** `br.com.ldz.tempotv`
-- **Código-fonte Android:** [`Tempo-LDZ-Android-TV-source-1.6.8.zip`](https://github.com/ludezam/tempoLDZ/blob/main/android-tv/Tempo-LDZ-Android-TV-source-1.6.8.zip)
+- **Código-fonte Android:** [`Tempo-LDZ-Android-TV-source-1.7.zip`](https://github.com/ludezam/tempoLDZ/blob/main/android-tv/Tempo-LDZ-Android-TV-source-1.7.zip)
 
-Na tela inicial, o radar carrega automaticamente. As setas do controle percorrem configurações, mapa em tela cheia e atualização na ordem vertical da interface. O mapa em tela cheia mantém os controles acessíveis sem recarregar o radar. O botão Voltar fecha configurações e mapa; na tela principal, retorna à home da Android TV.
+Na tela inicial, o radar carrega automaticamente. As setas do controle percorrem configurações, mapa em tela cheia e atualização na ordem vertical da interface. O mapa em tela cheia mantém os controles acessíveis sem recarregar o radar. Na previsão, pressione ↓ para visualizar o fundo em tela cheia e selecionar o modo leve ou normal pelo botão no topo central. Pressione ↑ para voltar. Os cinco cartões de Mais informações ficam em uma linha. O botão Voltar fecha configurações e mapa; na tela principal, retorna à home da Android TV.
 
 
 ## Cartões de horários e raios

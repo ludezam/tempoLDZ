@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "1.6.8",
-  "tag": "v1.6.8",
+  "version": "1.7",
+  "tag": "v1.7",
   "apk": "Tempo-LDZ.apk",
   "size": 324274,
-  "sha256": "49813e16d3d1eeffd84c0f52ec9bb72b9fb33475f130a6e9c2ee4760d6489fc1",
+  "sha256": "91bb941ea27fb2be22f33ea3552f77629a2079b5190f5afdd202423c0ddeb53c",
   "package": "br.com.ldz.tempotv"
 }

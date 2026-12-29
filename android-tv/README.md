@@ -2,6 +2,14 @@
 
 Aplicativo em tela cheia para Android TV, projetores e dispositivos com Android 8.0+ (API 26). A WebView abre o site Tempo LDZ e adapta os controles ao controle remoto.
 
+## Versão 1.7.1
+
+- Banner Android TV em 1280×720 pixels, com recurso drawable-nodpi.
+- Pacote: br.com.ldz.tempotv · versionCode: 18 · Android 8.0+.
+- APK: Tempo-LDZ.apk, assinado com a chave das versões anteriores.
+- Release: [Tempo LDZ 1.7.1](https://github.com/ludezam/tempoLDZ/releases/tag/v1.7.1)
+- Código-fonte: [Tempo-LDZ-Android-TV-source-1.7.1.zip](https://github.com/ludezam/tempoLDZ/blob/main/android-tv/Tempo-LDZ-Android-TV-source-1.7.1.zip)
+
 ## Versão 1.7
 
 - Pacote: br.com.ldz.tempotv

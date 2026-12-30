@@ -134,7 +134,8 @@ body{
    width:180px;
    height:2px;
    background: linear-gradient(90deg,white,transparent);
-   z-index:-8;
+   /* À frente do Sol e da Lua; nuvens frontais e chuva podem encobri-lo. */
+   z-index:-4;
    pointer-events:none;
    animation: meteorMove 2s linear forwards;
 }

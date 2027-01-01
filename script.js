@@ -60,6 +60,7 @@ let climaAtual = {
     sunset: null,
     moonrise: null,
     moonset: null,
+    nextMoonrise: null,
     horarioLocal: null,
     deslocamentoUTC: 0,
     proximaChuva: false,
@@ -226,6 +227,7 @@ async function atualizarClima() {
         );
         climaAtual.moonrise = horariosLua.moonrise;
         climaAtual.moonset = horariosLua.moonset;
+        climaAtual.nextMoonrise = horariosLua.nextMoonrise;
 
         atualizarMapa();
         renderizar12Horas(dados.hourly, dados.daily);
@@ -260,7 +262,13 @@ function atualizarInterface() {
 
     $("sunrise").textContent = climaAtual.sunrise.slice(11,16);
     $("sunset").textContent = climaAtual.sunset.slice(11,16);
-    $("moonrise").textContent = climaAtual.moonrise ?? "—";
+    const campoNascerLua = $("moonrise");
+    const proximoNascerLua = $("moonriseNext");
+    campoNascerLua.textContent = climaAtual.moonrise ?? "Não nasce hoje";
+    proximoNascerLua.hidden = Boolean(climaAtual.moonrise);
+    proximoNascerLua.textContent = climaAtual.nextMoonrise
+        ? `Próximo: ${climaAtual.nextMoonrise}`
+        : "Sem evento nos próximos dias";
     $("moonset").textContent = climaAtual.moonset ?? "—";
     $("horaLocal").textContent = climaAtual.horarioLocal.slice(11,16);
     $("horaLocal").dateTime = climaAtual.horarioLocal;
@@ -788,6 +796,8 @@ function calcularHorariosLua(dataLocal, deslocamentoUTC, latitude, longitude) {
     const inicioLocal = new Date(`${dataLocal}T00:00:00Z`).getTime();
     const inicioUTC = inicioLocal - deslocamentoUTC * 1000;
     const duracaoDia = 24 * 60 * 60 * 1000;
+    const fimDiaLocal = inicioUTC + duracaoDia;
+    const fimBusca = inicioUTC + duracaoDia * 2;
     const passo = 5 * 60 * 1000;
     const altitudeEm = instante => astronomiaLocal.getMoonPosition(
         new Date(instante), latitude, longitude
@@ -801,20 +811,34 @@ function calcularHorariosLua(dataLocal, deslocamentoUTC, latitude, longitude) {
     let anteriorAlt = altitudeEm(anteriorMs);
     let nascer = null;
     let por = null;
-    for (let atualMs = inicioUTC + passo; atualMs <= inicioUTC + duracaoDia; atualMs += passo) {
+    let proximoNascer = null;
+    for (let atualMs = inicioUTC + passo; atualMs <= fimBusca; atualMs += passo) {
         const atualAlt = altitudeEm(atualMs);
-        if (nascer === null && anteriorAlt <= 0 && atualAlt > 0) {
-            nascer = anteriorMs + (atualMs - anteriorMs) * (-anteriorAlt / (atualAlt - anteriorAlt));
+        if (anteriorAlt <= 0 && atualAlt > 0) {
+            const instante = anteriorMs + (atualMs - anteriorMs) * (-anteriorAlt / (atualAlt - anteriorAlt));
+            if (instante < fimDiaLocal && nascer === null) nascer = instante;
+            else if (instante >= fimDiaLocal && proximoNascer === null) proximoNascer = instante;
         }
-        if (por === null && anteriorAlt >= 0 && atualAlt < 0) {
+        if (por === null && atualMs < fimDiaLocal && anteriorAlt >= 0 && atualAlt < 0) {
             por = anteriorMs + (atualMs - anteriorMs) * (anteriorAlt / (anteriorAlt - atualAlt));
         }
         anteriorMs = atualMs;
         anteriorAlt = atualAlt;
     }
+    let proximoNascerTexto = null;
+    if (proximoNascer !== null) {
+        const dataProximo = new Date(proximoNascer + deslocamentoUTC * 1000).toISOString().slice(0, 10);
+        const amanha = new Date(inicioLocal + duracaoDia).toISOString().slice(0, 10);
+        const dataTexto = dataProximo === amanha
+            ? "amanhã"
+            : `${dataProximo.slice(8, 10)}/${dataProximo.slice(5, 7)}`;
+        proximoNascerTexto = `${dataTexto} às ${formatar(proximoNascer)}`;
+    }
+
     return {
         moonrise: nascer === null ? null : formatar(nascer),
-        moonset: por === null ? null : formatar(por)
+        moonset: por === null ? null : formatar(por),
+        nextMoonrise: proximoNascerTexto
     };
 }
 

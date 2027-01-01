@@ -125,7 +125,7 @@ Os dados atuais e os horários futuros têm funções diferentes:
 | Nebulosidade | `current.cloud_cover` | Cobertura de nuvens em % |
 | Condição | `current.weather_code` | Código meteorológico WMO |
 | Sol | `daily.sunrise` / `daily.sunset` | Horários de nascer e pôr do sol da cidade |
-| Lua | Calculado localmente a partir da posição astronômica | Horários aproximados de nascer e pôr no dia da cidade selecionada |
+| Lua | Calculado localmente a partir da posição astronômica | Horários aproximados; se não nascer no dia, o card informa o próximo horário |
 
 A consulta `current` utilizada não inclui probabilidade. Esse valor é obtido da série **horária**, com correspondência pela data e hora. Caso a hora não exista, o valor usado é zero.
 
@@ -459,7 +459,7 @@ Para relatar um erro, informe navegador, sistema, cidade/estado/país, se foi GP
 - O clima é fornecido por modelos/serviços externos; não equivale a uma medição presencial nem garante chuva em uma rua específica.
 - Não há funcionamento offline, histórico, cidade favorita persistida ou notificações.
 - Não há nome automático de cidade por GPS; adicionar isso requer avaliar um serviço reverso válido e seus termos.
-- O posicionamento do sol, a fase lunar e os efeitos são aproximações visuais, não efemérides astronômicas de precisão. Os horários de nascer e pôr da Lua também são estimados localmente, em passos de cinco minutos com interpolação, e podem diferir alguns minutos de uma efeméride especializada. A Lua aparece de dia quando está acima do horizonte e fica um pouco mais suave para manter o contraste.
+- O posicionamento do sol, a fase lunar e os efeitos são aproximações visuais, não efemérides astronômicas de precisão. Os horários de nascer e pôr da Lua também são estimados localmente, em passos de cinco minutos com interpolação, e podem diferir alguns minutos de uma efeméride especializada. Quando não há nascer da Lua no dia, o card informa o próximo horário calculado. A Lua aparece de dia quando está acima do horizonte e fica um pouco mais suave para manter o contraste.
 - Datas são tratadas como horários civis. Horas repetidas em transições de horário de verão não têm identificação de offset individual nesse formato.
 - Regiões polares podem ter nascer/pôr do sol ausentes; não há tratamento astronômico específico para dia/noite polar.
 - O modo visual é uma heurística e depende da identificação fornecida pelo navegador.

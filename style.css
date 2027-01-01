@@ -837,6 +837,15 @@ input:focus-visible, button:focus-visible, .btn-ipmet:focus-visible {
    gap:clamp(8px, 3vw, 14px);
 }
 .dados-astro .item { padding-inline:clamp(10px, 4vw, 18px); }
+.dados-astro .moonrise-next {
+   display:block;
+   margin-top:4px;
+   font-size:.68rem;
+   line-height:1.2;
+   opacity:.8;
+   overflow-wrap:anywhere;
+}
+.dados-astro .moonrise-next[hidden] { display:none; }
 
 @media (min-width:900px) {
    .astro .dados-astro {
